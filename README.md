@@ -1,10 +1,10 @@
-# HexStrike AI
+# Chat Box AI
 
 A comprehensive AI-powered cybersecurity platform that integrates multiple security tools and provides intelligent analysis capabilities through a modern chat interface.
 
 ## Overview
 
-HexStrike AI is an advanced cybersecurity framework that combines artificial intelligence with industry-standard security tools to provide automated vulnerability assessment, penetration testing, and security analysis. The platform features a user-friendly chat interface for interacting with AI agents and accessing powerful security capabilities.
+Chat Box AI is an advanced cybersecurity framework that combines artificial intelligence with industry-standard security tools to provide automated vulnerability assessment, penetration testing, and security analysis. The platform features a user-friendly chat interface for interacting with AI agents and accessing powerful security capabilities.
 
 ## Features
 
@@ -28,7 +28,7 @@ HexStrike AI is an advanced cybersecurity framework that combines artificial int
 
 ```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   Chat Interface │────│  HexStrike Server │────│  Security Tools │
+│   Chat Interface │────│  Chat Box Server  │────│  Security Tools │
 │   (Frontend)     │    │   (Backend)      │    │   Integration   │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
          │                        │                        │
@@ -50,8 +50,8 @@ HexStrike AI is an advanced cybersecurity framework that combines artificial int
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-org/hexstrike-ai.git
-   cd hexstrike-ai
+   git clone https://github.com/your-org/chatbox-ai.git
+   cd chatbox-ai
    ```
 
 2. **Install Python dependencies**
@@ -61,7 +61,7 @@ HexStrike AI is an advanced cybersecurity framework that combines artificial int
 
 3. **Start the backend server**
    ```bash
-   python hexstrike_server.py
+   python chatbox_server.py
    ```
 
 4. **Launch the chat interface**
@@ -79,21 +79,21 @@ HexStrike AI is an advanced cybersecurity framework that combines artificial int
 
 ```bash
 # Start the main server
-python hexstrike_server.py --port 8000
+python chatbox_server.py --port 8000
 
 # Run with debug mode
-python hexstrike_server.py --debug
+python chatbox_server.py --debug
 
 # Start MCP server
-python hexstrike_mcp.py --host localhost --port 3000
+python chatbox_mcp.py --host localhost --port 3000
 
 # View help
-python hexstrike_server.py --help
+python chatbox_server.py --help
 ```
 
 ### Chat Interface
 
-The chat interface provides an intuitive way to interact with HexStrike AI:
+The chat interface provides an intuitive way to interact with Chat Box AI:
 
 1. **Authentication**: Secure login system with user management
 2. **AI Conversations**: Natural language interaction with security AI
@@ -105,7 +105,7 @@ The chat interface provides an intuitive way to interact with HexStrike AI:
 
 ### Server Configuration
 
-Edit the configuration in `hexstrike_server.py`:
+Edit the configuration in `chatbox_server.py`:
 
 ```python
 # Server settings
@@ -120,14 +120,14 @@ API_KEY_REQUIRED = True
 
 ### MCP Configuration
 
-Configure the MCP server in `hexstrike-ai-mcp.json`:
+Configure the MCP server in `chatbox-ai-mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "hexstrike-ai": {
+    "chatbox-ai": {
       "command": "python",
-      "args": ["hexstrike_mcp.py"]
+      "args": ["chatbox_mcp.py"]
     }
   }
 }
@@ -138,14 +138,14 @@ Configure the MCP server in `hexstrike-ai-mcp.json`:
 ### Project Structure
 
 ```
-hexstrike-ai/
+chatbox-ai/
 ├── chat-interface/          # Frontend web interface
 │   ├── index.html          # Main HTML file
 │   ├── script.js           # JavaScript functionality
 │   ├── styles.css          # CSS styling
 │   └── app.js              # Application logic
-├── hexstrike_server.py     # Main backend server
-├── hexstrike_mcp.py        # MCP protocol implementation
+├── chatbox_server.py       # Main backend server
+├── chatbox_mcp.py          # MCP protocol implementation
 ├── requirements.txt        # Python dependencies
 ├── assets/                 # Static assets and documentation
 └── README.md              # This file
@@ -191,7 +191,7 @@ hexstrike-ai/
 Run the server in debug mode for detailed logging:
 
 ```bash
-python hexstrike_server.py --debug
+python chatbox_server.py --debug
 ```
 
 ## License
@@ -213,4 +213,4 @@ For support and questions:
 
 ---
 
-**HexStrike AI** - Empowering cybersecurity through artificial intelligence.
+**Chat Box AI** - Empowering cybersecurity through artificial intelligence.
