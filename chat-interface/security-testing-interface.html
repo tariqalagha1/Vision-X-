@@ -501,6 +501,299 @@
             background: var(--danger-color);
         }
 
+        /* Validation Error Styles */
+        .validation-errors {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid #dc3545;
+            border-radius: 8px;
+            color: #dc3545;
+        }
+        
+        .error-message {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .field-error {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+        
+        input.error, select.error {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2) !important;
+        }
+        
+        input.error:focus, select.error:focus {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3) !important;
+        }
+
+        .credential-testing-section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            border-left: 5px solid var(--primary-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .credential-testing-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .credential-testing-section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .credential-testing-section h2 i {
+            font-size: 1.25rem;
+            opacity: 0.8;
+        }
+        
+        .credential-testing-section .card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .credential-testing-section .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary-color);
+        }
+        
+        .credential-testing-section .card h2 {
+            font-size: 1.125rem;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+        
+        .credential-testing-section .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .credential-testing-section .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .credential-testing-section .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .credential-testing-section .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+        }
+        
+        .credential-testing-section .secure-input {
+            position: relative;
+        }
+        
+        .credential-testing-section .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .credential-testing-section .toggle-password:hover {
+            color: var(--primary-color);
+            background: rgba(var(--primary-rgb), 0.1);
+        }
+
+        .credential-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .credential-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .credential-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+        
+        .credential-testing-section .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .credential-testing-section .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-secondary);
+            position: relative;
+        }
+        
+        .credential-testing-section .checkbox-item:hover {
+            border-color: var(--primary-color);
+            background: rgba(var(--primary-rgb), 0.05);
+            transform: translateY(-1px);
+        }
+        
+        .credential-testing-section .checkbox-item.dangerous {
+            border-color: var(--danger-color);
+        }
+        
+        .credential-testing-section .checkbox-item.dangerous:hover {
+            border-color: var(--danger-color);
+            background: rgba(220, 53, 69, 0.05);
+        }
+        
+        .credential-testing-section .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+        
+        .credential-testing-section .checkbox-item .icon {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .credential-testing-section .checkbox-item .label {
+            flex: 1;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .credential-testing-section .risk-badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .credential-testing-section .action-section {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 2px solid var(--border-color);
+        }
+        
+        .credential-testing-section .action-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .credential-testing-section .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 140px;
+            justify-content: center;
+        }
+        
+        .credential-testing-section .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .credential-testing-section .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+        }
+        
+        .credential-testing-section .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .credential-testing-section .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+        
+        .credential-testing-section .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+        
+        .credential-testing-section .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .notification.error {
+            background: var(--danger-color);
+        }
+
         .notification.warning {
             background: var(--warning-color);
         }
@@ -705,6 +998,166 @@
                     </button>
                     <button class="btn btn-secondary" onclick="clearAllModes()">
                         <i class="fas fa-times"></i> Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credential Testing Section -->
+        <div class="credential-testing-section">
+            <h2 style="color: var(--primary-color); margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-user-lock"></i> Website Credential Testing
+            </h2>
+            
+            <div class="credential-grid">
+                <!-- Login Form Testing -->
+                <div class="card">
+                    <h2><i class="fas fa-sign-in-alt"></i> Login Form Attack</h2>
+                    
+                    <div class="form-group">
+                        <label for="credential-target-url">Login Page URL</label>
+                        <input type="url" id="credential-target-url" class="form-input" placeholder="https://target-site.com/login" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="credential-username">Test Username</label>
+                        <input type="text" id="credential-username" class="form-input" placeholder="admin, user, test@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="credential-password">Test Password</label>
+                        <div class="secure-input">
+                            <input type="password" id="credential-password" class="form-input" placeholder="password, 123456, admin">
+                            <button type="button" class="toggle-password" onclick="toggleCredentialPassword('credential-password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usernameField">Username Field Name</label>
+                        <input type="text" id="usernameField" class="form-input" placeholder="username, email, user" value="username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passwordField">Password Field Name</label>
+                        <input type="text" id="passwordField" class="form-input" placeholder="password, pass, pwd" value="password">
+                    </div>
+                </div>
+
+                <!-- Credential Attack Methods -->
+                <div class="card">
+                    <h2><i class="fas fa-shield-alt"></i> Attack Methods</h2>
+                    
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item dangerous" onclick="toggleCredentialMethod('bruteforce')">
+                            <input type="checkbox" id="bruteforce">
+                            <i class="fas fa-hammer icon"></i>
+                            <span class="label">Brute Force</span>
+                            <span class="risk-badge">HIGH</span>
+                        </div>
+
+                        <div class="checkbox-item dangerous" onclick="toggleCredentialMethod('dictionary')">
+                            <input type="checkbox" id="dictionary" checked>
+                            <i class="fas fa-book icon"></i>
+                            <span class="label">Dictionary Attack</span>
+                            <span class="risk-badge">MED</span>
+                        </div>
+
+                        <div class="checkbox-item" onclick="toggleCredentialMethod('defaultcreds')">
+                            <input type="checkbox" id="defaultcreds" checked>
+                            <i class="fas fa-key icon"></i>
+                            <span class="label">Default Credentials</span>
+                        </div>
+
+                        <div class="checkbox-item dangerous" onclick="toggleCredentialMethod('sqlinjection')">
+                            <input type="checkbox" id="sqlinjection">
+                            <i class="fas fa-database icon"></i>
+                            <span class="label">SQL Injection</span>
+                            <span class="risk-badge">CRIT</span>
+                        </div>
+
+                        <div class="checkbox-item" onclick="toggleCredentialMethod('sessiontest')">
+                            <input type="checkbox" id="sessiontest" checked>
+                            <i class="fas fa-clock icon"></i>
+                            <span class="label">Session Testing</span>
+                        </div>
+
+                        <div class="checkbox-item" onclick="toggleCredentialMethod('captchabypass')">
+                            <input type="checkbox" id="captchabypass">
+                            <i class="fas fa-robot icon"></i>
+                            <span class="label">CAPTCHA Analysis</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Options -->
+                <div class="card">
+                    <h2><i class="fas fa-cog"></i> Advanced Settings</h2>
+                    
+                    <div class="form-group">
+                        <label for="requestDelay">Request Delay (ms)</label>
+                        <input type="number" id="requestDelay" class="form-input" value="1000" min="100" max="10000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxAttempts">Max Attempts</label>
+                        <input type="number" id="maxAttempts" class="form-input" value="100" min="1" max="1000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userAgent">User Agent</label>
+                        <select id="userAgent" class="form-input">
+                            <option value="chrome">Chrome (Latest)</option>
+                            <option value="firefox">Firefox (Latest)</option>
+                            <option value="safari">Safari (Latest)</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proxySettings">Proxy (Optional)</label>
+                        <input type="text" id="proxySettings" class="form-input" placeholder="http://proxy:port">
+                    </div>
+
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item" onclick="toggleAdvancedOption('followRedirects')">
+                            <input type="checkbox" id="followRedirects" checked>
+                            <i class="fas fa-route icon"></i>
+                            <span class="label">Follow Redirects</span>
+                        </div>
+
+                        <div class="checkbox-item" onclick="toggleAdvancedOption('saveCookies')">
+                            <input type="checkbox" id="saveCookies" checked>
+                            <i class="fas fa-cookie icon"></i>
+                            <span class="label">Save Cookies</span>
+                        </div>
+
+                        <div class="checkbox-item" onclick="toggleAdvancedOption('verifySSL')">
+                            <input type="checkbox" id="verifySSL" checked>
+                            <i class="fas fa-lock icon"></i>
+                            <span class="label">Verify SSL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credential Testing Actions -->
+            <div class="action-section">
+                <h2><i class="fas fa-play-circle"></i> Credential Testing Control</h2>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="startCredentialTest()" id="startCredentialBtn">
+                        <i class="fas fa-user-secret"></i> Start Credential Test
+                    </button>
+                    <button class="btn btn-danger" onclick="stopCredentialTest()" disabled id="stopCredentialBtn">
+                        <i class="fas fa-stop"></i> Stop Test
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearCredentialResults()">
+                        <i class="fas fa-trash"></i> Clear Results
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportCredentialResults()">
+                        <i class="fas fa-download"></i> Export Report
                     </button>
                 </div>
             </div>
@@ -1504,10 +1957,365 @@
             }
         }
 
-        // Initialize security testing suite
+        // Initialize the security testing suite
         const securitySuite = new SecurityTestingSuite();
 
-        // Global functions
+        // Credential Testing Functions
+        let credentialTestRunning = false;
+        let credentialTestTimer = null;
+        let credentialResults = {
+            attempts: 0,
+            successful: 0,
+            failed: 0,
+            vulnerabilities: []
+        };
+
+        function validateCredentialForm() {
+            const targetUrl = document.getElementById('credential-target-url').value.trim();
+            const username = document.getElementById('credential-username').value.trim();
+            const password = document.getElementById('credential-password').value;
+            const usernameField = document.getElementById('credential-username-field').value.trim();
+            const passwordField = document.getElementById('credential-password-field').value.trim();
+            const methods = Array.from(document.querySelectorAll('input[name="attack-method"]:checked')).map(cb => cb.value);
+            
+            // Clear previous errors
+            clearValidationErrors();
+            
+            let isValid = true;
+            const errors = [];
+            
+            // Validate target URL
+            if (!targetUrl) {
+                showFieldError('credential-target-url', 'Target URL is required');
+                errors.push('Target URL is required');
+                isValid = false;
+            } else {
+                try {
+                    const url = new URL(targetUrl);
+                    if (!['http:', 'https:'].includes(url.protocol)) {
+                        showFieldError('credential-target-url', 'URL must use HTTP or HTTPS protocol');
+                        errors.push('Invalid URL protocol');
+                        isValid = false;
+                    }
+                } catch (e) {
+                    showFieldError('credential-target-url', 'Please enter a valid URL');
+                    errors.push('Invalid URL format');
+                    isValid = false;
+                }
+            }
+            
+            // Validate field names
+            if (!usernameField) {
+                showFieldError('credential-username-field', 'Username field name is required');
+                errors.push('Username field name is required');
+                isValid = false;
+            }
+            
+            if (!passwordField) {
+                showFieldError('credential-password-field', 'Password field name is required');
+                errors.push('Password field name is required');
+                isValid = false;
+            }
+            
+            // Validate attack methods
+            if (methods.length === 0) {
+                showValidationError('Please select at least one attack method');
+                errors.push('No attack method selected');
+                isValid = false;
+            }
+            
+            // Validate username for dictionary attack
+            if (methods.includes('dictionary') && !username) {
+                showFieldError('credential-username', 'Username is required for dictionary attack');
+                errors.push('Username required for dictionary attack');
+                isValid = false;
+            }
+            
+            // Validate request delay
+            const requestDelay = parseInt(document.getElementById('request-delay').value);
+            if (requestDelay < 100 || requestDelay > 10000) {
+                showFieldError('request-delay', 'Request delay must be between 100ms and 10000ms');
+                errors.push('Invalid request delay');
+                isValid = false;
+            }
+            
+            // Validate max attempts
+            const maxAttempts = parseInt(document.getElementById('max-attempts').value);
+            if (maxAttempts < 1 || maxAttempts > 1000) {
+                showFieldError('max-attempts', 'Max attempts must be between 1 and 1000');
+                errors.push('Invalid max attempts');
+                isValid = false;
+            }
+            
+            return { isValid, errors };
+        }
+        
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.classList.add('error');
+                
+                // Create or update error message
+                let errorElement = field.parentNode.querySelector('.field-error');
+                if (!errorElement) {
+                    errorElement = document.createElement('div');
+                    errorElement.className = 'field-error';
+                    field.parentNode.appendChild(errorElement);
+                }
+                errorElement.textContent = message;
+            }
+        }
+        
+        function showValidationError(message) {
+            const errorContainer = document.querySelector('.credential-testing-section .validation-errors');
+            if (!errorContainer) {
+                const container = document.createElement('div');
+                container.className = 'validation-errors';
+                container.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-triangle"></i> ${message}</div>`;
+                document.querySelector('.credential-testing-section').insertBefore(container, document.querySelector('.credential-grid'));
+            } else {
+                errorContainer.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-triangle"></i> ${message}</div>`;
+            }
+        }
+        
+        function clearValidationErrors() {
+            // Clear field errors
+            document.querySelectorAll('.error').forEach(field => {
+                field.classList.remove('error');
+            });
+            
+            document.querySelectorAll('.field-error').forEach(error => {
+                error.remove();
+            });
+            
+            // Clear validation errors
+            const errorContainer = document.querySelector('.credential-testing-section .validation-errors');
+            if (errorContainer) {
+                errorContainer.remove();
+            }
+        }
+
+        function toggleCredentialPassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const button = field.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                field.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function toggleCredentialMethod(method) {
+            const checkbox = document.getElementById(method);
+            const item = checkbox.closest('.checkbox-item');
+            
+            checkbox.checked = !checkbox.checked;
+            
+            if (checkbox.checked) {
+                item.classList.add('selected');
+            } else {
+                item.classList.remove('selected');
+            }
+        }
+
+        function toggleAdvancedOption(option) {
+            const checkbox = document.getElementById(option);
+            const item = checkbox.closest('.checkbox-item');
+            
+            checkbox.checked = !checkbox.checked;
+            
+            if (checkbox.checked) {
+                item.classList.add('selected');
+            } else {
+                item.classList.remove('selected');
+            }
+        }
+
+        async function startCredentialTest() {
+            if (credentialTestRunning) return;
+            
+            // Validate form before starting test
+            const validation = validateCredentialForm();
+            if (!validation.isValid) {
+                showNotification('Please fix the validation errors before starting the test', 'error');
+                return;
+            }
+            
+            const targetUrl = document.getElementById('credential-target-url').value;
+            const username = document.getElementById('credential-username').value;
+            const password = document.getElementById('credential-password').value;
+            
+            if (!targetUrl) {
+                showNotification('Please enter a target URL', 'error');
+                return;
+            }
+            
+            credentialTestRunning = true;
+            document.getElementById('startCredentialBtn').disabled = true;
+            document.getElementById('stopCredentialBtn').disabled = false;
+            
+            // Reset results
+            credentialResults = {
+                attempts: 0,
+                successful: 0,
+                failed: 0,
+                vulnerabilities: []
+            };
+            
+            showNotification('Starting credential testing...', 'info');
+            
+            // Get selected methods
+            const selectedMethods = [];
+            ['bruteforce', 'dictionary', 'defaultcreds', 'sqlinjection', 'sessiontest', 'captchabypass'].forEach(method => {
+                if (document.getElementById(method).checked) {
+                    selectedMethods.push(method);
+                }
+            });
+            
+            // Prepare test data
+            const testData = {
+                target_url: targetUrl,
+                username: username,
+                password: password,
+                username_field: document.getElementById('usernameField').value,
+                password_field: document.getElementById('passwordField').value,
+                methods: selectedMethods,
+                request_delay: parseInt(document.getElementById('requestDelay').value),
+                max_attempts: parseInt(document.getElementById('maxAttempts').value),
+                user_agent: document.getElementById('userAgent').value,
+                proxy: document.getElementById('proxySettings').value,
+                follow_redirects: document.getElementById('followRedirects').checked,
+                save_cookies: document.getElementById('saveCookies').checked,
+                verify_ssl: document.getElementById('verifySSL').checked
+            };
+            
+            try {
+                const response = await fetch('/api/credential-test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    handleCredentialTestResult(result);
+                } else {
+                    throw new Error('Failed to start credential test');
+                }
+            } catch (error) {
+                console.error('Credential test error:', error);
+                showNotification('Failed to start credential test: ' + error.message, 'error');
+                stopCredentialTest();
+            }
+        }
+
+        function stopCredentialTest() {
+            credentialTestRunning = false;
+            document.getElementById('startCredentialBtn').disabled = false;
+            document.getElementById('stopCredentialBtn').disabled = true;
+            
+            if (credentialTestTimer) {
+                clearInterval(credentialTestTimer);
+                credentialTestTimer = null;
+            }
+            
+            showNotification('Credential test stopped', 'warning');
+        }
+
+        function handleCredentialTestResult(result) {
+            if (result.status === 'success') {
+                credentialResults.successful++;
+                showNotification('Successful login found!', 'success');
+                
+                // Add vulnerability if credentials work
+                credentialResults.vulnerabilities.push({
+                    type: 'weak_credentials',
+                    severity: 'high',
+                    description: `Successful login with credentials: ${result.username}:${result.password}`,
+                    timestamp: new Date().toISOString()
+                });
+            } else if (result.status === 'failed') {
+                credentialResults.failed++;
+            } else if (result.status === 'vulnerability') {
+                credentialResults.vulnerabilities.push({
+                    type: result.vulnerability_type,
+                    severity: result.severity,
+                    description: result.description,
+                    timestamp: new Date().toISOString()
+                });
+            }
+            
+            credentialResults.attempts++;
+            
+            // Update UI with results
+            updateCredentialTestUI();
+            
+            // Check if test is complete
+            if (result.status === 'complete' || result.status === 'error') {
+                stopCredentialTest();
+                if (result.status === 'error') {
+                    showNotification('Credential test completed with errors', 'warning');
+                } else {
+                    showNotification('Credential test completed successfully', 'success');
+                }
+            }
+        }
+
+        function updateCredentialTestUI() {
+            // This would update a results display if we had one
+            // For now, just log the results
+            console.log('Credential Test Results:', credentialResults);
+        }
+
+        function clearCredentialResults() {
+            credentialResults = {
+                attempts: 0,
+                successful: 0,
+                failed: 0,
+                vulnerabilities: []
+            };
+            
+            // Clear form fields
+            document.getElementById('loginTargetUrl').value = '';
+            document.getElementById('testUsername').value = '';
+            document.getElementById('testPassword').value = '';
+            
+            showNotification('Credential test results cleared', 'info');
+        }
+
+        function exportCredentialResults() {
+            const exportData = {
+                timestamp: new Date().toISOString(),
+                target: document.getElementById('loginTargetUrl').value,
+                results: credentialResults,
+                summary: {
+                    total_attempts: credentialResults.attempts,
+                    successful_logins: credentialResults.successful,
+                    failed_attempts: credentialResults.failed,
+                    vulnerabilities_found: credentialResults.vulnerabilities.length
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `credential-test-results-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('Results exported successfully', 'success');
+         }
+
+         // Global functions
         function toggleDataType(id) {
             const checkbox = document.getElementById(id);
             const item = checkbox.closest('.checkbox-item');

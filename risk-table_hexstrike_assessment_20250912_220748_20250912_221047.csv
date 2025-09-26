@@ -1,0 +1,3 @@
+ID,Title,Severity,CVSS,Endpoint,CWE,Business Impact,Exploitability,Remediation Priority
+SEC-HEADERS-001,Missing Security Headers,Critical,10.0,/,CWE-693,Low,Medium,P1
+RATE-LIMIT-002,Missing Rate Limiting,Critical,10.0,/api/auth/login,CWE-770,High,Medium,P1

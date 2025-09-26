@@ -1,0 +1,249 @@
+{
+  "summary": {
+    "total_tests": 34,
+    "passed": 21,
+    "failed": 13,
+    "success_rate": "61.8%",
+    "timestamp": "2025-09-12T15:06:38.442744"
+  },
+  "results": [
+    {
+      "test": "Main Dashboard",
+      "status": "\u2705 PASS",
+      "duration": "2022ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:14"
+    },
+    {
+      "test": "Chat Interface",
+      "status": "\u2705 PASS",
+      "duration": "2072ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:16"
+    },
+    {
+      "test": "Settings Page",
+      "status": "\u2705 PASS",
+      "duration": "2057ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:18"
+    },
+    {
+      "test": "Landing Page",
+      "status": "\u2705 PASS",
+      "duration": "2143ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:20"
+    },
+    {
+      "test": "All Features Page",
+      "status": "\u2705 PASS",
+      "duration": "2057ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:22"
+    },
+    {
+      "test": "Health Check",
+      "status": "\u274c FAIL",
+      "duration": "12036ms",
+      "details": "Error: HTTPConnectionPool(host='localhost', port=8888): Read timed out. (read timeout=10)",
+      "timestamp": "15:05:34"
+    },
+    {
+      "test": "Features API",
+      "status": "\u2705 PASS",
+      "duration": "2029ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:36"
+    },
+    {
+      "test": "Settings API",
+      "status": "\u2705 PASS",
+      "duration": "2051ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:39"
+    },
+    {
+      "test": "Scraping Status",
+      "status": "\u2705 PASS",
+      "duration": "2049ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:41"
+    },
+    {
+      "test": "Authentication Login",
+      "status": "\u2705 PASS",
+      "duration": "2035ms",
+      "details": "Status: 401",
+      "timestamp": "15:05:43"
+    },
+    {
+      "test": "AI Chat API",
+      "status": "\u2705 PASS",
+      "duration": "2042ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:45"
+    },
+    {
+      "test": "NMAP Scanner",
+      "status": "\u2705 PASS",
+      "duration": "2208ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:47"
+    },
+    {
+      "test": "Nuclei Scanner",
+      "status": "\u2705 PASS",
+      "duration": "2220ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:49"
+    },
+    {
+      "test": "Gobuster",
+      "status": "\u274c FAIL",
+      "duration": "2043ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:05:51"
+    },
+    {
+      "test": "SQLMap",
+      "status": "\u274c FAIL",
+      "duration": "2060ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:05:53"
+    },
+    {
+      "test": "Nikto Scanner",
+      "status": "\u2705 PASS",
+      "duration": "2190ms",
+      "details": "Status: 200",
+      "timestamp": "15:05:55"
+    },
+    {
+      "test": "Metasploit",
+      "status": "\u274c FAIL",
+      "duration": "2094ms",
+      "details": "Status: 500 (Expected: 200)",
+      "timestamp": "15:05:57"
+    },
+    {
+      "test": "Hydra Brute Force",
+      "status": "\u274c FAIL",
+      "duration": "2050ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:00"
+    },
+    {
+      "test": "WordPress Scanner",
+      "status": "\u274c FAIL",
+      "duration": "2071ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:02"
+    },
+    {
+      "test": "FFUF Fuzzer",
+      "status": "\u274c FAIL",
+      "duration": "2064ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:04"
+    },
+    {
+      "test": "Target Analysis",
+      "status": "\u2705 PASS",
+      "duration": "3096ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:07"
+    },
+    {
+      "test": "Tool Selection",
+      "status": "\u274c FAIL",
+      "duration": "2067ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:09"
+    },
+    {
+      "test": "Smart Scan",
+      "status": "\u2705 PASS",
+      "duration": "3451ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:12"
+    },
+    {
+      "test": "Payload Generation",
+      "status": "\u2705 PASS",
+      "duration": "2062ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:14"
+    },
+    {
+      "test": "Reconnaissance",
+      "status": "\u274c FAIL",
+      "duration": "2023ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:16"
+    },
+    {
+      "test": "Vulnerability Hunting",
+      "status": "\u274c FAIL",
+      "duration": "2047ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:18"
+    },
+    {
+      "test": "OSINT Workflow",
+      "status": "\u274c FAIL",
+      "duration": "2077ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:20"
+    },
+    {
+      "test": "Process List",
+      "status": "\u2705 PASS",
+      "duration": "2049ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:23"
+    },
+    {
+      "test": "Process Dashboard",
+      "status": "\u2705 PASS",
+      "duration": "3072ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:26"
+    },
+    {
+      "test": "Pool Statistics",
+      "status": "\u2705 PASS",
+      "duration": "3060ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:29"
+    },
+    {
+      "test": "Health Check",
+      "status": "\u2705 PASS",
+      "duration": "3082ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:32"
+    },
+    {
+      "test": "CTF Tool Suggestions",
+      "status": "\u274c FAIL",
+      "duration": "2079ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:34"
+    },
+    {
+      "test": "Crypto Solver",
+      "status": "\u2705 PASS",
+      "duration": "2054ms",
+      "details": "Status: 200",
+      "timestamp": "15:06:36"
+    },
+    {
+      "test": "Forensics Analyzer",
+      "status": "\u274c FAIL",
+      "duration": "2051ms",
+      "details": "Status: 400 (Expected: 200)",
+      "timestamp": "15:06:38"
+    }
+  ]
+}

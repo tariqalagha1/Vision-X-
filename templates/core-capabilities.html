@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Core Capabilities Selector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --card: #18181d;
+      --border: #2a2a33;
+      --text: #e6e6ea;
+      --muted: #a8a8b3;
+      --primary: #e53935; /* hacker red */
+      --primary-2: #b71c1c;
+      --success: #27ae60;
+      --warning: #f39c12;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(229,57,53,0.06), transparent 60%),
+                  radial-gradient(900px 500px at 110% 10%, rgba(183,28,28,0.08), transparent 65%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(229,57,53,0.08), transparent);
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .title .badge {
+      font-size: 12px;
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+    }
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent),
+                  var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #121216;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s ease;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn:hover { border-color: #3a3a44; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--primary), var(--primary-2));
+      border-color: #8e1515;
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-outline {
+      background: transparent;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .cap {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      padding: 14px;
+      background: #131318;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      align-items: flex-start;
+    }
+    .cap input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 3px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .cap h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+    .cap p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .foot {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status.success { color: var(--success); }
+    .status.warn { color: var(--warning); }
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: var(--border); margin: 22px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="title">
+        <span>Core Capabilities Selector</span>
+        <span class="badge">Multi-select</span>
+      </div>
+      <div class="subtitle">
+        Select one or more core capabilities you want to enable for this session. Your choices will be saved to settings.
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="toolbar">
+        <button id="selectAll" class="btn btn-outline">Select All</button>
+        <button id="clearAll" class="btn btn-outline">Clear All</button>
+        <button id="saveBtn" class="btn btn-primary">Save Selection</button>
+        <span id="saveStatus" class="status"></span>
+      </div>
+
+      <div class="grid" id="capGrid">
+        <!-- Items rendered by JS -->
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="foot">
+        <span class="status">Saved to /api/settings as "coreCapabilities". This merges with your existing settings.</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Core capability catalog
+    const CORE_CAPABILITIES = [
+      {
+        key: "decision_engine",
+        title: "AI-driven Decision Engine",
+        desc: "Profiles targets, selects optimal tools, and auto-optimizes parameters across web/API/network/cloud/binary."
+      },
+      {
+        key: "error_handling",
+        title: "Advanced Error Handling & Recovery",
+        desc: "Classifies failures, retries with backoff, adjusts parameters, or switches tools; graceful degradation built-in."
+      },
+      {
+        key: "specialized_workflows",
+        title: "Specialized Workflows",
+        desc: "Bug bounty recon & high-impact hunting, file upload testing, OSINT; CTF playbooks and auto-solve scaffolding."
+      },
+      {
+        key: "cloud_container_iac",
+        title: "Cloud/Container/IaC Security",
+        desc: "AWS/K8s/container/IaC scanning via prowler, scout-suite, trivy, checkov, terrascan, kube-hunter, docker-bench."
+      },
+      {
+        key: "web_security_tooling",
+        title: "Web Security Tooling",
+        desc: "nuclei, nikto, gobuster/feroxbuster/dirsearch/ffuf, httpx, katana, arjun/paramspider/x8, dalfox, wafw00f, ZAP."
+      },
+      {
+        key: "binary_reverse",
+        title: "Binary/Reverse Engineering",
+        desc: "ghidra, radare2, gdb (PEDA), ROP tools, checksec, pwninit, angr, one_gadget, libc-database."
+      },
+      {
+        key: "process_perf",
+        title: "Process & Performance Orchestration",
+        desc: "Async command pool with auto-scaling, advanced cache, telemetry, performance dashboard, process control."
+      },
+      {
+        key: "visual_engine",
+        title: "Modern Visual Engine",
+        desc: "Unified red theme, banners, progress bars, vulnerability/error cards, summary reports for readability."
+      }
+    ];
+
+    const settingsUrl = "/api/settings";
+
+    function renderGrid(selectedKeys = []) {
+      const grid = document.getElementById("capGrid");
+      grid.innerHTML = "";
+
+      CORE_CAPABILITIES.forEach(cap => {
+        const wrapper = document.createElement("label");
+        wrapper.className = "cap";
+        wrapper.innerHTML = `
+          <input type="checkbox" data-key="${cap.key}" ${selectedKeys.includes(cap.key) ? "checked" : ""}>
+          <div>
+            <h3>${cap.title}</h3>
+            <p>${cap.desc}</p>
+          </div>
+        `;
+        grid.appendChild(wrapper);
+      });
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch(settingsUrl, { method: "GET" });
+        if (!res.ok) throw new Error("Failed to load settings");
+        const data = await res.json();
+        const selected = Array.isArray(data.coreCapabilities) ? data.coreCapabilities : [];
+        renderGrid(selected);
+      } catch (e) {
+        console.warn(e);
+        renderGrid([]);
+        setStatus("Could not load existing settings. You can still select and save.", "warn");
+      }
+    }
+
+    function getSelectedKeys() {
+      return Array.from(document.querySelectorAll('input[type="checkbox"][data-key]:checked'))
+        .map(cb => cb.getAttribute("data-key"));
+    }
+
+    async function saveSelection() {
+      setStatus("Saving...", null);
+      try {
+        // Fetch existing settings to merge
+        const existingRes = await fetch(settingsUrl, { method: "GET" });
+        const existing = existingRes.ok ? await existingRes.json() : {};
+
+        const selected = getSelectedKeys();
+        const merged = { ...existing, coreCapabilities: selected };
+
+        const res = await fetch(settingsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(merged)
+        });
+        if (!res.ok) throw new Error("Save failed");
+        setStatus("Saved successfully.", "success");
+      } catch (e) {
+        console.error(e);
+        setStatus("Save failed. Check server logs.", "warn");
+      }
+    }
+
+    function setStatus(msg, type) {
+      const el = document.getElementById("saveStatus");
+      el.textContent = msg || "";
+      el.classList.remove("success", "warn");
+      if (type) el.classList.add(type);
+    }
+
+    function selectAll() {
+      document.querySelectorAll('input[type="checkbox"][data-key]').forEach(cb => cb.checked = true);
+    }
+
+    function clearAll() {
+      document.querySelectorAll('input[type="checkbox"][data-key]').forEach(cb => cb.checked = false);
+    }
+
+    // Wire up
+    document.getElementById("selectAll").addEventListener("click", selectAll);
+    document.getElementById("clearAll").addEventListener("click", clearAll);
+    document.getElementById("saveBtn").addEventListener("click", saveSelection);
+
+    // Init
+    loadSettings();
+  </script>
+</body>
+</html>

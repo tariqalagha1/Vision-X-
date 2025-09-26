@@ -3,53 +3,8 @@
  * Advanced UI/UX functionality for the chat window interface
  */
 
-// DOM Elements
-const elements = {
-  // Main panels
-  chatPanel: document.getElementById('chatPanel'),
-  logsPanel: document.getElementById('logsPanel'),
-  
-  // Chat elements
-  chatMessages: document.getElementById('chatMessages'),
-  messageInput: document.getElementById('messageInput'),
-  sendBtn: document.getElementById('sendBtn'),
-  uploadBtn: document.getElementById('uploadBtn'),
-  
-  // Process controls
-  pauseBtn: document.getElementById('pauseBtn'),
-  stopBtn: document.getElementById('stopBtn'),
-  changeBtn: document.getElementById('changeBtn'),
-  newChatBtn: document.getElementById('newChatBtn'),
-  
-  // Parameters section
-  toggleParamsBtn: document.getElementById('toggleParamsBtn'),
-  paramsSection: document.getElementById('paramsSection'),
-  saveParamsBtn: document.getElementById('saveParamsBtn'),
-  
-  // Logs and history
-  logsOutput: document.getElementById('logsOutput'),
-  exportLogsBtn: document.getElementById('exportLogsBtn'),
-  clearLogsBtn: document.getElementById('clearLogsBtn'),
-  
-  // Modals and notifications
-  loginModal: document.getElementById('loginModal'),
-  loginForm: document.getElementById('loginForm'),
-  oauthLogin: document.getElementById('oauthLogin'),
-  errorModal: document.getElementById('errorModal'),
-  notificationToast: document.getElementById('notificationToast'),
-  closeToastBtn: document.getElementById('closeToastBtn'),
-  
-  // Theme toggles
-  themeToggle: document.getElementById('themeToggle'),
-  loginThemeToggle: document.getElementById('loginThemeToggle'),
-  
-  // Menus
-  userMenuBtn: document.getElementById('userMenuBtn'),
-  userMenu: document.getElementById('userMenu'),
-  logoutBtn: document.getElementById('logoutBtn'),
-  viewOptionsBtn: document.getElementById('viewOptionsBtn'),
-  viewOptionsMenu: document.getElementById('viewOptionsMenu'),
-};
+// DOM Elements - will be initialized after DOM is ready
+let elements = {};
 
 // State management
 const state = {
@@ -65,6 +20,7 @@ const state = {
   currentEnvironment: 'default',
   savedEnvironments: {},
   activeRole: 'assistant',
+  conversationId: 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
   roles: {
     assistant: { name: 'General Assistant', icon: 'robot' },
     coder: { name: 'Code Expert', icon: 'code' },
@@ -78,17 +34,79 @@ const AUTO_LOGOUT_TIME = 30 * 60 * 1000; // 30 minutes
 const MAX_CHAT_HISTORY = 50;
 const MAX_QUEUE_SIZE = 10;
 
+// Make constants available globally
+window.AUTO_LOGOUT_TIME = AUTO_LOGOUT_TIME;
+
 /**
  * Initialize the application
  */
 function initApp() {
+  // Initialize DOM elements after DOM is ready with error handling
+  const safeGetElement = (id) => {
+    const element = document.getElementById(id);
+    if (!element) {
+      console.warn(`Element with ID '${id}' not found in DOM`);
+    }
+    return element;
+  };
+  
+  elements = {
+    // Main panels
+    chatPanel: safeGetElement('chatPanel'),
+    logsPanel: safeGetElement('logsPanel'),
+    
+    // Chat elements
+    chatMessages: safeGetElement('chatMessages'),
+    messageInput: safeGetElement('messageInput'),
+    sendBtn: safeGetElement('sendBtn'),
+    uploadBtn: safeGetElement('uploadBtn'),
+    
+    // Process controls
+    pauseBtn: safeGetElement('pauseBtn'),
+    stopBtn: safeGetElement('stopBtn'),
+    changeBtn: safeGetElement('changeBtn'),
+    newChatBtn: safeGetElement('newChatBtn'),
+    
+    // Parameters section
+    toggleParamsBtn: safeGetElement('toggleParamsBtn'),
+    paramsSection: safeGetElement('paramsSection'),
+    saveParamsBtn: safeGetElement('saveParamsBtn'),
+    
+    // Logs and history
+    logsOutput: safeGetElement('logsOutput'),
+    exportLogsBtn: safeGetElement('exportLogsBtn'),
+    clearLogsBtn: safeGetElement('clearLogsBtn'),
+    
+    // Modals and notifications
+    errorModal: safeGetElement('errorModal'),
+    notificationToast: safeGetElement('notificationToast'),
+    closeToastBtn: safeGetElement('closeToastBtn'),
+    
+    // Theme toggles
+    themeToggle: safeGetElement('themeToggle'),
+    
+    // Menus
+    userMenuBtn: safeGetElement('userMenuBtn'),
+    userMenu: safeGetElement('userMenu'),
+    logoutBtn: safeGetElement('logoutBtn'),
+    viewOptionsBtn: safeGetElement('viewOptionsBtn'),
+    viewOptionsMenu: safeGetElement('viewOptionsMenu'),
+  };
+  
   // Set initial theme
   if (state.darkMode) {
     document.documentElement.classList.add('dark');
   }
   
-  // Attach event listeners
-  attachEventListeners();
+  // Attach event listeners with error handling
+  try {
+    attachEventListeners();
+  } catch (error) {
+    console.error('Error in attachEventListeners:', error);
+    console.error('Error stack:', error.stack);
+    console.error('Error occurred at line:', error.lineNumber || 'unknown');
+    alert('Critical error in attachEventListeners: ' + error.message);
+  }
   
   // Initialize resizable panels
   initResizablePanels();
@@ -109,55 +127,160 @@ function initApp() {
  * Attach all event listeners
  */
 function attachEventListeners() {
-  // Theme toggles
-  elements.themeToggle.addEventListener('click', toggleDarkMode);
-  elements.loginThemeToggle.addEventListener('click', toggleDarkMode);
+  alert('attachEventListeners function called - v9');
+  console.log('=== FUNCTION START - attachEventListeners v9 ===');
   
-  // User menu
-  elements.userMenuBtn.addEventListener('click', toggleUserMenu);
+  try {
+    console.log('attachEventListeners called - ULTRA SAFE MODE');
+    console.log('Elements object:', elements);
+    console.log('typeof elements:', typeof elements);
+    
+    // Add a try-catch around the entire function to catch any unexpected errors
+    if (!elements || typeof elements !== 'object') {
+      console.error('Elements object is not properly initialized:', elements);
+      return;
+    }
+    
+    // Check for missing elements
+    const missingElements = [];
+    for (const [key, value] of Object.entries(elements)) {
+      if (!value) {
+        missingElements.push(key);
+      }
+    }
+    
+    if (missingElements.length > 0) {
+      console.warn('Missing elements:', missingElements);
+      alert('Missing DOM elements: ' + missingElements.join(', '));
+    }
   
-  // View options menu
-  elements.viewOptionsBtn.addEventListener('click', toggleViewOptionsMenu);
+    // Debug function to check all elements
+    const debugElements = () => {
+      console.log('=== DEBUGGING ALL ELEMENTS ===');
+      for (const [key, value] of Object.entries(elements)) {
+        console.log(`${key}:`, value, typeof value, value ? 'EXISTS' : 'NULL');
+        if (value && typeof value === 'object') {
+          console.log(`  - hasAddEventListener: ${typeof value.addEventListener}`);
+        }
+      }
+      console.log('=== END DEBUG ===');
+    };
+    
+    // Call debug function
+    debugElements();
+    
+    // Helper function to safely attach event listeners
+    const safeAttach = (element, event, handler, elementName) => {
+      try {
+        console.log(`Attempting to attach ${event} listener to ${elementName}:`, element);
+        
+        // Multiple layers of null/undefined checks
+        if (!element) {
+          console.warn(`${elementName} element is null or undefined`);
+          return;
+        }
+        
+        if (typeof element !== 'object') {
+          console.warn(`${elementName} element is not an object:`, typeof element);
+          return;
+        }
+        
+        if (!element.addEventListener) {
+          console.warn(`${elementName} element does not have addEventListener method`);
+          return;
+        }
+        
+        if (typeof element.addEventListener !== 'function') {
+          console.warn(`${elementName} element.addEventListener is not a function:`, typeof element.addEventListener);
+          return;
+        }
+        
+        // Additional debug before calling addEventListener
+        console.log(`About to call addEventListener on ${elementName}`);
+        
+        // Safe to call addEventListener now
+        element.addEventListener(event, handler);
+        console.log(`Successfully attached ${event} listener to ${elementName}`);
+        
+      } catch (error) {
+        console.error(`Error attaching listener to ${elementName}:`, error);
+        console.error(`Element details:`, {
+          element: element,
+          elementName: elementName,
+          event: event,
+          handler: handler
+        });
+      }
+    };
+    
+    // Theme toggles
+    safeAttach(elements.themeToggle, 'click', toggleDarkMode, 'themeToggle');
+    
+    // User menu
+    safeAttach(elements.userMenuBtn, 'click', toggleUserMenu, 'userMenuBtn');
+    
+    // View options menu
+    safeAttach(elements.viewOptionsBtn, 'click', toggleViewOptionsMenu, 'viewOptionsBtn');
+    
+    // Parameters section
+    safeAttach(elements.toggleParamsBtn, 'click', toggleParamsSection, 'toggleParamsBtn');
+    safeAttach(elements.saveParamsBtn, 'click', saveParameters, 'saveParamsBtn');
+    
+    // Login and authentication
+    safeAttach(elements.logoutBtn, 'click', handleLogout, 'logoutBtn');
+    
+    // Process controls
+    safeAttach(elements.pauseBtn, 'click', togglePauseProcess, 'pauseBtn');
+    safeAttach(elements.stopBtn, 'click', stopProcess, 'stopBtn');
+    safeAttach(elements.changeBtn, 'click', changeRequest, 'changeBtn');
+    safeAttach(elements.newChatBtn, 'click', startNewChat, 'newChatBtn');
+    
+    // Chat functionality
+    safeAttach(elements.sendBtn, 'click', sendMessage, 'sendBtn');
+    safeAttach(elements.messageInput, 'keypress', handleMessageInputKeypress, 'messageInput');
+    safeAttach(elements.uploadBtn, 'click', handleFileUpload, 'uploadBtn');
+    
+    // Logs management
+    safeAttach(elements.exportLogsBtn, 'click', exportLogs, 'exportLogsBtn');
+    safeAttach(elements.clearLogsBtn, 'click', clearLogs, 'clearLogsBtn');
+    
+    // Notification toast
+    safeAttach(elements.closeToastBtn, 'click', hideNotification, 'closeToastBtn');
+    
+    // Error modal - with null checks
+    const closeErrorBtn = document.getElementById('closeErrorBtn');
+    const retryErrorBtn = document.getElementById('retryErrorBtn');
+    const ignoreErrorBtn = document.getElementById('ignoreErrorBtn');
+    
+    if (closeErrorBtn) {
+      safeAttach(closeErrorBtn, 'click', hideErrorModal, 'closeErrorBtn');
+    }
+    if (retryErrorBtn) {
+      safeAttach(retryErrorBtn, 'click', retryAfterError, 'retryErrorBtn');
+    }
+    if (ignoreErrorBtn) {
+      safeAttach(ignoreErrorBtn, 'click', ignoreError, 'ignoreErrorBtn');
+    }
+    
+    // Close menus when clicking outside
+    if (document && document.addEventListener) {
+      document.addEventListener('click', handleOutsideClick);
+    }
+    
+    // Reset auto-logout timer on user activity
+    if (document && document.addEventListener) {
+      ['click', 'keypress', 'scroll', 'mousemove'].forEach(event => {
+        document.addEventListener(event, resetAutoLogoutTimer);
+      });
+    }
+    
+  } catch (error) {
+    console.error('Error in attachEventListeners:', error);
+    console.error('Error line number:', error.lineNumber || 'unknown');
+    alert('Error attaching event listeners: ' + error.message);
+  }
   
-  // Parameters section
-  elements.toggleParamsBtn.addEventListener('click', toggleParamsSection);
-  elements.saveParamsBtn.addEventListener('click', saveParameters);
-  
-  // Login and authentication
-  elements.loginForm.addEventListener('submit', handleLogin);
-  elements.oauthLogin.addEventListener('click', handleOAuthLogin);
-  elements.logoutBtn.addEventListener('click', handleLogout);
-  
-  // Process controls
-  elements.pauseBtn.addEventListener('click', togglePauseProcess);
-  elements.stopBtn.addEventListener('click', stopProcess);
-  elements.changeBtn.addEventListener('click', changeRequest);
-  elements.newChatBtn.addEventListener('click', startNewChat);
-  
-  // Chat functionality
-  elements.sendBtn.addEventListener('click', sendMessage);
-  elements.messageInput.addEventListener('keypress', handleMessageInputKeypress);
-  elements.uploadBtn.addEventListener('click', handleFileUpload);
-  
-  // Logs management
-  elements.exportLogsBtn.addEventListener('click', exportLogs);
-  elements.clearLogsBtn.addEventListener('click', clearLogs);
-  
-  // Notification toast
-  elements.closeToastBtn.addEventListener('click', hideNotification);
-  
-  // Error modal
-  document.getElementById('closeErrorBtn').addEventListener('click', hideErrorModal);
-  document.getElementById('retryErrorBtn').addEventListener('click', retryAfterError);
-  document.getElementById('ignoreErrorBtn').addEventListener('click', ignoreError);
-  
-  // Close menus when clicking outside
-  document.addEventListener('click', handleOutsideClick);
-  
-  // Reset auto-logout timer on user activity
-  ['click', 'keypress', 'scroll', 'mousemove'].forEach(event => {
-    document.addEventListener(event, resetAutoLogoutTimer);
-  });
+  console.log('=== FUNCTION END - attachEventListeners v9 ===');
 }
 
 /**
@@ -175,19 +298,25 @@ function initResizablePanels() {
     container.insertBefore(resizer, elements.logsPanel);
   }
   
-  resizer.addEventListener('mousedown', (e) => {
-    isResizing = true;
-    document.body.style.cursor = 'col-resize';
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', () => {
-      isResizing = false;
-      document.body.style.cursor = '';
-      document.removeEventListener('mousemove', handleMouseMove);
-      
-      // Save panel sizes to localStorage
-      savePanelSizes();
-    });
-  });
+  if (resizer && resizer.addEventListener) {
+    resizer.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      document.body.style.cursor = 'col-resize';
+      if (document && document.addEventListener) {
+        document.addEventListener('mousemove', handleMouseMove);
+        document.addEventListener('mouseup', () => {
+          isResizing = false;
+          document.body.style.cursor = '';
+          if (document && document.removeEventListener) {
+             document.removeEventListener('mousemove', handleMouseMove);
+           }
+       
+           // Save panel sizes to localStorage
+           savePanelSizes();
+         });
+       }
+     });
+   }
   
   function handleMouseMove(e) {
     if (!isResizing) return;
@@ -302,33 +431,62 @@ function saveParameters() {
 /**
  * Handle login form submission
  */
-function handleLogin(e) {
+async function handleLogin(e) {
   e.preventDefault();
   const username = document.getElementById('username').value;
   const password = document.getElementById('password').value;
   const remember = document.getElementById('remember').checked;
   
-  // In a real app, you would validate credentials with a server
-  // For demo purposes, we'll just accept any input
-  
-  if (username && password) {
-    state.isLoggedIn = true;
-    elements.loginModal.classList.add('hidden');
-    
-    // Save login state if remember is checked
-    if (remember) {
-      localStorage.setItem('isLoggedIn', 'true');
-      localStorage.setItem('username', encryptData(username));
-      // Never store passwords in localStorage in a real app
-    }
-    
-    // Start auto-logout timer
-    startAutoLogoutTimer();
-    
-    // Add log entry
-    addLogEntry(`User ${username} logged in`, 'success');
-  } else {
+  if (!username || !password) {
     showErrorModal('Login Error', 'Please enter both username and password.');
+    return;
+  }
+  
+  try {
+    // Make API call to backend authentication endpoint
+    const response = await fetch('http://127.0.0.1:8888/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: username,
+        password: password
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok && data.access_token) {
+      // Create user object and store session
+      const user = {
+        username: username,
+        role: data.role || 'user',
+        email: data.email || `${username}@hexstrike.ai`,
+        permissions: data.permissions || ['chat'],
+        loginTime: new Date().toISOString(),
+        sessionId: 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+      };
+      
+      // Store session in sessionStorage with JWT tokens
+      import('./js/auth.js').then(auth => {
+        auth.storeUserSession(user, data.access_token, data.refresh_token);
+      });
+      
+      state.isLoggedIn = true;
+      elements.loginModal.classList.add('hidden');
+      
+      // Start auto-logout timer
+      startAutoLogoutTimer();
+      
+      // Add log entry
+      addLogEntry(`User ${username} logged in successfully`, 'success');
+    } else {
+      showErrorModal('Login Error', data.error || 'Invalid credentials');
+    }
+  } catch (error) {
+    console.error('Login error:', error);
+    showErrorModal('Login Error', 'Failed to connect to server. Please try again.');
   }
 }
 
@@ -352,38 +510,72 @@ function handleOAuthLogin() {
 /**
  * Handle logout
  */
-function handleLogout() {
-  state.isLoggedIn = false;
-  elements.loginModal.classList.remove('hidden');
-  elements.userMenu.classList.add('hidden');
-  
-  // Clear login state
-  localStorage.removeItem('isLoggedIn');
-  localStorage.removeItem('username');
-  
-  // Clear auto-logout timer
-  clearAutoLogoutTimer();
-  
-  // Add log entry
-  addLogEntry('User logged out', 'info');
+async function handleLogout() {
+  try {
+    // Use auth module logout function
+    const authModule = await import('./js/auth.js');
+    await authModule.logout(true);
+    
+    state.isLoggedIn = false;
+    
+    // Add null checks before accessing classList
+    if (elements.loginModal && elements.loginModal.classList) {
+      elements.loginModal.classList.remove('hidden');
+    }
+    
+    if (elements.userMenu && elements.userMenu.classList) {
+      elements.userMenu.classList.add('hidden');
+    }
+    
+    // Clear auto-logout timer
+    clearAutoLogoutTimer();
+    
+    // Add log entry
+    addLogEntry('User logged out', 'info');
+  } catch (error) {
+    console.error('Logout error:', error);
+    // Fallback: clear session manually
+    state.isLoggedIn = false;
+    
+    // Add null checks in the error handler as well
+    if (elements.loginModal && elements.loginModal.classList) {
+      elements.loginModal.classList.remove('hidden');
+    }
+    
+    if (elements.userMenu && elements.userMenu.classList) {
+      elements.userMenu.classList.add('hidden');
+    }
+    
+    clearAutoLogoutTimer();
+  }
 }
 
 /**
  * Check for previous session
  */
-function checkPreviousSession() {
-  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-  
-  if (isLoggedIn) {
-    state.isLoggedIn = true;
-    elements.loginModal.classList.add('hidden');
+async function checkPreviousSession() {
+  try {
+    const authModule = await import('./js/auth.js');
     
-    // Start auto-logout timer
-    startAutoLogoutTimer();
-    
-    // Add log entry
-    const username = localStorage.getItem('username');
-    addLogEntry(`User ${username ? decryptData(username) : 'unknown'} session restored`, 'info');
+    if (authModule.validateSession()) {
+      const user = authModule.getCurrentUser();
+      
+      if (user) {
+        state.isLoggedIn = true;
+        elements.loginModal.classList.add('hidden');
+        
+        // Start auto-logout timer
+        startAutoLogoutTimer();
+        
+        // Add log entry
+        addLogEntry(`User ${user.username} session restored`, 'info');
+      }
+    }
+  } catch (error) {
+    console.error('Session validation error:', error);
+    // Clear any invalid session data
+    state.isLoggedIn = false;
+    elements.loginModal.classList.remove('hidden');
   }
 }
 
@@ -540,7 +732,16 @@ function startNewChat() {
  * Send a message
  */
 function sendMessage() {
-  const message = elements.messageInput.value.trim();
+  // Get elements dynamically in case they were recreated
+  const messageInput = document.getElementById('messageInput');
+  const chatMessages = document.getElementById('chatMessages');
+  
+  if (!messageInput || !chatMessages) {
+    console.error('Required elements not found: messageInput or chatMessages');
+    return;
+  }
+  
+  const message = messageInput.value.trim();
   if (!message) return;
   
   // Add user message to chat
@@ -560,8 +761,8 @@ function sendMessage() {
       </div>
     </div>
   `;
-  elements.chatMessages.insertAdjacentHTML('beforeend', userMessageHTML);
-  elements.messageInput.value = '';
+  chatMessages.insertAdjacentHTML('beforeend', userMessageHTML);
+  messageInput.value = '';
   
   // Add to chat history
   state.chatHistory.push({
@@ -576,7 +777,7 @@ function sendMessage() {
   }
   
   // Scroll to bottom
-  elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+  chatMessages.scrollTop = chatMessages.scrollHeight;
   
   // Add log entry
   addLogEntry(`User message: ${message}`, 'info');
@@ -603,16 +804,16 @@ function sendMessage() {
         </div>
       </div>
     `;
-    elements.chatMessages.insertAdjacentHTML('beforeend', aiTypingHTML);
-    elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+    chatMessages.insertAdjacentHTML('beforeend', aiTypingHTML);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
     
-    // Simulate AI response generation
-    setTimeout(() => {
+    // Generate AI response
+    setTimeout(async () => {
       // Remove typing indicator
       document.getElementById('ai-typing').remove();
       
       // Generate AI response based on user message
-      const aiResponse = generateAIResponse(message);
+      const aiResponse = await generateAIResponse(message);
       
       // Add AI response to chat
       const aiMessageHTML = `
@@ -638,8 +839,8 @@ function sendMessage() {
           </div>
         </div>
       `;
-      elements.chatMessages.insertAdjacentHTML('beforeend', aiMessageHTML);
-      elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+      chatMessages.insertAdjacentHTML('beforeend', aiMessageHTML);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
       
       // Add to chat history
       state.chatHistory.push({
@@ -658,19 +859,74 @@ function sendMessage() {
 }
 
 /**
- * Generate AI response based on user message
- * In a real app, this would call an API
+ * Generate AI response by calling the backend API
  */
-function generateAIResponse(message) {
-  // Simple response generation for demo purposes
-  if (message.toLowerCase().includes('scan') || message.toLowerCase().includes('vulnerability')) {
-    return 'I can help you set up a vulnerability scan. Would you like to scan a specific target or run a general security assessment? I can configure the scan parameters based on your requirements.';
-  } else if (message.toLowerCase().includes('password') || message.toLowerCase().includes('crack')) {
-    return 'Password testing is an important part of security assessment. I can help you set up tools like Hashcat or John the Ripper for password auditing. What specific password testing do you need assistance with?';
-  } else if (message.toLowerCase().includes('network') || message.toLowerCase().includes('reconnaissance')) {
-    return 'Network reconnaissance is the first phase of a security assessment. I can help you with tools like Nmap, Masscan, or Recon-ng to gather information about the target network. What specific information are you looking to gather?';
-  } else {
-    return 'I understand your request. As Chat Box AI, I can assist with various cybersecurity tasks including vulnerability scanning, network reconnaissance, web application testing, and more. Could you provide more details about what you\'d like to accomplish?';
+async function generateAIResponse(message) {
+  try {
+    const authModule = await import('./js/auth.js');
+    const user = authModule.getCurrentUser();
+    
+    // Use authenticated fetch with automatic token refresh
+    const response = await authModule.authenticatedFetch('http://127.0.0.1:8888/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({
+        message: message,
+        conversation_id: state.conversationId || 'default',
+        user_id: user?.username || 'demo_user'
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    return data.response || 'Sorry, I encountered an error processing your request.';
+  } catch (error) {
+    console.error('Error calling backend API:', error);
+    addLogEntry(`API Error: ${error.message}`, 'error');
+    
+    // Handle authentication errors
+    if (error.message === 'Authentication required') {
+      state.isLoggedIn = false;
+      elements.loginModal.classList.remove('hidden');
+      return 'Please log in to continue using the chat service.';
+    }
+    
+    return 'Sorry, I\'m having trouble connecting to the backend service. Please check if the server is running.';
+  }
+}
+
+/**
+ * Make authenticated API call with proper error handling
+ * @param {string} url - API endpoint URL
+ * @param {Object} options - Fetch options
+ * @returns {Promise<Object>} API response data
+ */
+async function makeAuthenticatedAPICall(url, options = {}) {
+  try {
+    const authModule = await import('./js/auth.js');
+    
+    // Use authenticated fetch with automatic token refresh
+    const response = await authModule.authenticatedFetch(url, options);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('API call error:', error);
+    
+    // Handle authentication errors
+    if (error.message === 'Authentication required') {
+      state.isLoggedIn = false;
+      elements.loginModal.classList.remove('hidden');
+      addLogEntry('Session expired. Please log in again.', 'warning');
+      throw new Error('Authentication required');
+    }
+    
+    throw error;
   }
 }
 
@@ -965,5 +1221,68 @@ function escapeHTML(str) {
 // Initialize the application when the DOM is fully loaded
 document.addEventListener('DOMContentLoaded', initApp);
 
-// Make copyToClipboard available globally
+// Function to reattach event listeners for dynamically created elements
+function reattachChatEventListeners() {
+  const sendBtn = document.getElementById('sendBtn');
+  const messageInput = document.getElementById('messageInput');
+  const uploadBtn = document.getElementById('uploadBtn');
+  
+  if (sendBtn) {
+    // Remove existing listeners to avoid duplicates
+    sendBtn.replaceWith(sendBtn.cloneNode(true));
+    const newSendBtn = document.getElementById('sendBtn');
+    if (newSendBtn && newSendBtn.addEventListener) {
+      newSendBtn.addEventListener('click', sendMessage);
+    }
+  }
+  
+  if (messageInput) {
+    // Remove existing listeners to avoid duplicates
+    messageInput.replaceWith(messageInput.cloneNode(true));
+    const newMessageInput = document.getElementById('messageInput');
+    if (newMessageInput && newMessageInput.addEventListener) {
+      newMessageInput.addEventListener('keypress', handleMessageInputKeypress);
+    }
+  }
+  
+  if (uploadBtn) {
+    // Remove existing listeners to avoid duplicates
+    uploadBtn.replaceWith(uploadBtn.cloneNode(true));
+    const newUploadBtn = document.getElementById('uploadBtn');
+    if (newUploadBtn && newUploadBtn.addEventListener) {
+      newUploadBtn.addEventListener('click', handleFileUpload);
+    }
+  }
+}
+
+// Make functions globally accessible
 window.copyToClipboard = copyToClipboard;
+window.sendMessage = sendMessage;
+window.handleMessageInputKeypress = handleMessageInputKeypress;
+window.handleFileUpload = handleFileUpload;
+window.reattachChatEventListeners = reattachChatEventListeners;
+
+// Initialize server routes
+function initRoutes() {
+  // Serve static files
+  const serveStaticFile = (path, contentType = 'text/html') => {
+    return (req, res) => {
+      fs.readFile(path, (err, data) => {
+        if (err) {
+          res.writeHead(404);
+          res.end('File not found');
+          return;
+        }
+        res.writeHead(200, {'Content-Type': contentType});
+        res.end(data);
+      });
+    };
+  };
+  
+  // Add routes for penetration testing and security analysis pages
+  app.get('/penetration-testing', serveStaticFile('./penetration-testing.html'));
+  app.get('/security-analysis', serveStaticFile('./security-analysis.html'));
+  
+  // Log all registered routes
+  console.log('Routes registered successfully');
+}

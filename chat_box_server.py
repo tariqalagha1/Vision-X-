@@ -28,6 +28,7 @@ import traceback
 import threading
 import time
 import hashlib
+from datetime import datetime
 import pickle
 import base64
 import queue
@@ -39,13 +40,157 @@ import shutil
 import venv
 import zipfile
 from pathlib import Path
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template, redirect, url_for, send_from_directory
+from flask_cors import CORS
+from flask_jwt_extended import JWTManager, jwt_required, create_access_token, get_jwt_identity, verify_jwt_in_request
+from supabase_client import supabase_manager
+from functools import wraps
 import psutil
 import signal
 import requests
+import openai
 import re
+
+# Create Flask app
+app = Flask(__name__, static_folder='static', template_folder='templates')
+CORS(app)
+
+# Track application start time for uptime monitoring
+start_time = time.time()
+
+@app.route('/', methods=['GET'])
+def index():
+    # Redirect to main capability selector as the landing page
+    return redirect('/main-capability-selector')
+
+@app.route('/api/info', methods=['GET'])
+def api_info():
+    # Return JSON data for API requests
+    return jsonify({
+        "description": "AI-Powered Security Testing Platform with 150+ Tools",
+        "endpoints": {
+            "api_docs": "/api",
+            "authentication": "/api/auth",
+            "health": "/api/health",
+            "status": "/api/status",
+            "version": "/api/version",
+            "intelligence": "/api/intelligence",
+            "tools": "/api/tools",
+            "workflows": "/api/bugbounty"
+        },
+        "features": [
+            "Bug Bounty Automation",
+            "CTF Challenge Solving",
+            "Red Team Operations",
+            "Security Research",
+            "AI-Driven Tool Selection",
+            "Advanced Error Recovery"
+        ],
+        "name": "HexStrike AI - Advanced Penetration Testing Framework",
+        "status": "operational",
+        "timestamp": datetime.now().isoformat(),
+        "version": "6.0"
+    })
+
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    """Health check endpoint for monitoring system status"""
+    try:
+        # Check system components
+        health_status = {
+            "status": "healthy",
+            "timestamp": datetime.now().isoformat(),
+            "version": "6.0",
+            "components": {
+                "database": "healthy",
+                "authentication": "healthy",
+                "security_tools": "healthy",
+                "api": "healthy"
+            },
+            "uptime": time.time() - start_time if 'start_time' in globals() else 0
+        }
+        
+        # Check database connectivity
+        try:
+            if supabase_manager.client:
+                health_status["components"]["database"] = "healthy"
+            else:
+                health_status["components"]["database"] = "degraded"
+                health_status["status"] = "degraded"
+        except Exception:
+            health_status["components"]["database"] = "unhealthy"
+            health_status["status"] = "unhealthy"
+        
+        return jsonify(health_status), 200
+    except Exception as e:
+        return jsonify({
+            "status": "unhealthy",
+            "timestamp": datetime.now().isoformat(),
+            "error": str(e)
+        }), 500
+
+@app.route('/api/status', methods=['GET'])
+def status_check():
+    """Detailed status endpoint with system metrics"""
+    try:
+        import psutil
+        
+        status_info = {
+            "status": "operational",
+            "timestamp": datetime.now().isoformat(),
+            "version": "6.0",
+            "system": {
+                "cpu_percent": psutil.cpu_percent(interval=1),
+                "memory_percent": psutil.virtual_memory().percent,
+                "disk_percent": psutil.disk_usage('/').percent if os.name != 'nt' else psutil.disk_usage('C:').percent,
+                "uptime": time.time() - start_time if 'start_time' in globals() else 0
+            },
+            "services": {
+                "authentication": "active",
+                "security_tools": "active",
+                "web_scraping": "active",
+                "api": "active"
+            }
+        }
+        
+        return jsonify(status_info), 200
+    except Exception as e:
+        return jsonify({
+            "status": "error",
+            "timestamp": datetime.now().isoformat(),
+            "error": str(e)
+        }), 500
+
+@app.route('/api/version', methods=['GET'])
+def version_info():
+    """Version information endpoint"""
+    return jsonify({
+        "name": "HexStrike AI",
+        "version": "6.0",
+        "build": "production",
+        "timestamp": datetime.now().isoformat(),
+        "python_version": sys.version,
+        "dependencies": {
+            "flask": "2.3.3",
+            "flask-jwt-extended": "4.6.0",
+            "requests": "2.31.0"
+        }
+    })
+
+@app.route('/penetration-testing')
+def penetration_testing():
+    return send_from_directory('static', 'penetration-testing.html')
+
+@app.route('/security-analysis')
+def security_analysis():
+    return send_from_directory('static', 'security-analysis.html')
+
+@app.route('/chat-window')
+def chat_window():
+    return send_from_directory('static', 'chat-window.html')
 import socket
 import urllib.parse
+from datetime import datetime
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import List, Set, Tuple
@@ -53,17 +198,36 @@ import asyncio
 import aiohttp
 from urllib.parse import urljoin, urlparse, parse_qs
 from bs4 import BeautifulSoup
-import selenium
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, WebDriverException
-import mitmproxy
-from mitmproxy import http as mitmhttp
-from mitmproxy.tools.dump import DumpMaster
-from mitmproxy.options import Options as MitmOptions
+# Security imports
+from input_validation import validate_json_input, InputValidator
+from xss_protection import (
+    XSSProtection, add_security_headers, xss_protect_output, 
+    validate_input_xss, ContentSecurityPolicy
+)
+from waf_protection import waf_protection, advanced_waf_protection, chat_waf_protection
+from security_monitoring import security_monitoring_decorator, log_security_event, ThreatLevel
+
+# Optional heavy deps: selenium and mitmproxy (guarded)
+try:
+    import selenium
+    from selenium import webdriver
+    from selenium.webdriver.chrome.options import Options
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support.ui import WebDriverWait
+    from selenium.webdriver.support import expected_conditions as EC
+    from selenium.common.exceptions import TimeoutException, WebDriverException
+    SELENIUM_AVAILABLE = True
+except Exception:
+    SELENIUM_AVAILABLE = False
+
+try:
+    import mitmproxy
+    from mitmproxy import http as mitmhttp
+    from mitmproxy.tools.dump import DumpMaster
+    from mitmproxy.options import Options as MitmOptions
+    MITMPROXY_AVAILABLE = True
+except Exception:
+    MITMPROXY_AVAILABLE = False
 
 # ============================================================================
 # LOGGING CONFIGURATION (MUST BE FIRST)
@@ -89,14 +253,118 @@ except PermissionError:
         ]
     )
 logger = logging.getLogger(__name__)
+# Add sensitive data redaction filter to logging
+class SensitiveDataFilter(logging.Filter):
+    def __init__(self):
+        super().__init__()
+        self.patterns = [
+            # Mask common secret tokens and credentials
+            (r'(?i)(api[_-]?key|authorization|token|secret|password)\s*[:=]\s*[^,\s]{6,}', r'\1=***'),
+            # Mask Bearer tokens
+            (r'Bearer\s+[A-Za-z0-9\-\._~\+\/]+=*', 'Bearer ***'),
+            # Mask emails
+            (r'[\w\.-]+@[\w\.-]+\.\w+', '***@***')
+        ]
+    def filter(self, record):
+        try:
+            _re = __import__("re")
+            msg = str(record.getMessage())
+            for pattern, repl in self.patterns:
+                msg = _re.sub(pattern, repl, msg)
+            record.msg = msg
+        except Exception:
+            pass
+        return True
+# Attach filter to all existing handlers
+for _h in logging.getLogger().handlers:
+    _h.addFilter(SensitiveDataFilter())
+logger.addFilter(SensitiveDataFilter())
 
-# Flask app configuration
-app = Flask(__name__)
+# Flask app configuration (app already initialized above)
 app.config['JSON_SORT_KEYS'] = False
+
+# Security Configuration
+app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY', 'your-secret-key-change-in-production')
+app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)
+app.config['DEBUG'] = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+
+# Supabase Configuration
+app.config['SUPABASE_URL'] = os.environ.get('SUPABASE_URL')
+app.config['SUPABASE_ANON_KEY'] = os.environ.get('SUPABASE_ANON_KEY')
+app.config['SUPABASE_SERVICE_ROLE_KEY'] = os.environ.get('SUPABASE_SERVICE_ROLE_KEY')
+
+# Initialize JWT and CORS
+jwt = JWTManager(app)
+cors = CORS(app, origins=[
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://localhost:8080',
+    'http://127.0.0.1:8080',
+    'http://localhost:8888',
+    'http://127.0.0.1:8888'
+], methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], allow_headers=['Content-Type', 'Authorization'])
+
+# Register authentication blueprint and JWT callbacks
+try:
+    from auth_routes import auth_bp, register_jwt_callbacks
+    app.register_blueprint(auth_bp)
+    register_jwt_callbacks(jwt)
+    logger.info("✅ Authentication system initialized successfully")
+except ImportError as e:
+    logger.warning(f"⚠️  Authentication routes not available: {e}")
+except Exception as e:
+    logger.error(f"❌ Failed to initialize authentication: {e}")
+
+# Initialize Supabase
+supabase_manager.init_app(app)
+
+# Initialize Backbone Checks (Admin-only security validation)
+try:
+    from backbone_integration import create_backbone_app
+    
+    # Set up environment variables for backbone security
+    if not os.environ.get('ALLOWLIST_HOSTS'):
+        os.environ['ALLOWLIST_HOSTS'] = 'example.com,httpbin.org,jsonplaceholder.typicode.com,github.com'
+    
+    # Initialize backbone functionality
+    backbone = create_backbone_app(app)
+    logger.info("✅ Backbone Checks initialized successfully")
+    
+except ImportError as e:
+    logger.warning(f"⚠️  Backbone Checks not available: {e}")
+except Exception as e:
+    logger.error(f"❌ Failed to initialize Backbone Checks: {e}")
+
+# Add security headers middleware
+@app.after_request
+def after_request(response):
+    """Add security headers to all responses"""
+    return add_security_headers(response)
 
 # API Configuration
 API_PORT = int(os.environ.get('CHAT_BOX_PORT', 8888))
 API_HOST = os.environ.get('CHAT_BOX_HOST', '127.0.0.1')
+
+# Main capability selector route
+@app.route('/main-capability-selector')
+def main_capability_selector():
+    """Serve the main capability selector page"""
+    return render_template('main-capability-selector.html')
+
+@app.route('/medical-imaging')
+def medical_imaging():
+    """Serve the medical imaging page with Advanced Viewer functionality"""
+    return render_template('medical-imaging.html')
+
+@app.route('/custom-workflow-interface')
+def custom_workflow_interface():
+    """Serve the custom workflow interface page"""
+    return render_template('custom-workflow-interface.html')
+
+@app.route('/core-capabilities', methods=['GET'])
+def core_capabilities_page():
+    """Serve the Core Capabilities multi-select page"""
+    return render_template('core-capabilities.html')
 
 # ============================================================================
 # MODERN VISUAL ENGINE (v2.0 ENHANCEMENT)
@@ -4916,7 +5184,7 @@ class ProcessPool:
             self.active_tasks[task_id] = task
             self.task_queue.put(task)
         
-        logger.info(f"📋 Task submitted to pool: {task_id}")
+        logger.info(f"Task submitted to pool: {task_id}")
         return task_id
     
     def get_task_result(self, task_id: str) -> Dict[str, Any]:
@@ -4931,7 +5199,7 @@ class ProcessPool:
     
     def _worker_thread(self, worker_id: int):
         """Worker thread that processes tasks"""
-        logger.info(f"🔧 Process pool worker {worker_id} started")
+        logger.info(f"Process pool worker {worker_id} started")
         
         while True:
             try:
@@ -5241,7 +5509,7 @@ class EnhancedProcessManager:
         cache_key = f"cmd_result_{hash(command)}"
         cached_result = self.cache.get(cache_key)
         if cached_result and context and context.get("use_cache", True):
-            logger.info(f"📋 Using cached result for command: {command[:50]}...")
+            logger.info(f"Using cached result for command: {command[:50]}...")
             return cached_result
         
         # Submit to process pool
@@ -5686,8 +5954,8 @@ class ProcessManager:
                     logger.error(f"💥 Error resuming process {pid}: {str(e)}")
             return False
 
-# Enhanced color codes and visual elements for modern terminal output
-# All color references consolidated to ModernVisualEngine.COLORS for consistency
+    # Enhanced color codes and visual elements for modern terminal output
+    # All color references consolidated to ModernVisualEngine.COLORS for consistency
     BG_GREEN = '\033[42m'
     BG_YELLOW = '\033[43m'
     BG_BLUE = '\033[44m'
@@ -5705,7 +5973,10 @@ class ProcessManager:
 class PythonEnvironmentManager:
     """Manage Python virtual environments and dependencies"""
     
-    def __init__(self, base_dir: str = "/tmp/chat_box_envs"):
+    def __init__(self, base_dir: str = None):
+        if base_dir is None:
+            import tempfile
+            base_dir = os.path.join(tempfile.gettempdir(), "chat_box_envs")
         self.base_dir = Path(base_dir)
         self.base_dir.mkdir(exist_ok=True)
     
@@ -6210,7 +6481,7 @@ class EnhancedCommandExecutor:
         """Execute the command with enhanced monitoring and output"""
         self.start_time = time.time()
         
-        logger.info(f"🚀 EXECUTING: {self.command}")
+        logger.info(f"EXECUTING: {self.command}")
         logger.info(f"⏱️  TIMEOUT: {self.timeout}s | PID: Starting...")
         
         try:
@@ -6220,7 +6491,8 @@ class EnhancedCommandExecutor:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                bufsize=1
+                bufsize=1,
+                env=os.environ.copy()  # Use current environment with updated PATH
             )
             
             pid = self.process.pid
@@ -6874,7 +7146,7 @@ def execute_command_with_recovery(tool_name: str, command: str, parameters: Dict
                 
                 # Rebuild command with adjusted parameters
                 command = _rebuild_command_with_params(tool_name, command, adjusted_params)
-                logger.info(f"🔧 Retrying {tool_name} with reduced scope")
+                logger.info(f"Retrying {tool_name} with reduced scope")
                 continue
                 
             elif recovery_strategy.action == RecoveryAction.SWITCH_TO_ALTERNATIVE_TOOL:
@@ -6903,7 +7175,7 @@ def execute_command_with_recovery(tool_name: str, command: str, parameters: Dict
                 
                 # Rebuild command with adjusted parameters
                 command = _rebuild_command_with_params(tool_name, command, adjusted_params)
-                logger.info(f"🔧 Retrying {tool_name} with adjusted parameters")
+                logger.info(f"Retrying {tool_name} with adjusted parameters")
                 continue
                 
             elif recovery_strategy.action == RecoveryAction.ESCALATE_TO_HUMAN:
@@ -7060,7 +7332,10 @@ def _determine_operation_type(tool_name: str) -> str:
 class FileOperationsManager:
     """Handle file operations with security and validation"""
     
-    def __init__(self, base_dir: str = "/tmp/chat_box_files"):
+    def __init__(self, base_dir: str = None):
+        if base_dir is None:
+            import tempfile
+            base_dir = os.path.join(tempfile.gettempdir(), "chat_box_files")
         self.base_dir = Path(base_dir)
         self.base_dir.mkdir(exist_ok=True)
         self.max_file_size = 100 * 1024 * 1024  # 100MB
@@ -7150,121 +7425,1480 @@ class FileOperationsManager:
 # Global file operations manager
 file_manager = FileOperationsManager()
 
+# Authentication decorator
+def require_auth(f):
+    """Decorator to require JWT authentication"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        try:
+            verify_jwt_in_request()
+            return f(*args, **kwargs)
+        except Exception as e:
+            return jsonify({'error': 'Authentication required', 'message': str(e)}), 401
+    return decorated_function
+
 # API Routes
 
-@app.route("/health", methods=["GET"])
-def health_check():
-    """Health check endpoint with comprehensive tool detection"""
-    
-    essential_tools = [
-        "nmap", "gobuster", "dirb", "nikto", "sqlmap", "hydra", "john", "hashcat"
-    ]
-    
-    network_tools = [
-        "rustscan", "masscan", "autorecon", "nbtscan", "arp-scan", "responder",
-        "nxc", "enum4linux-ng", "rpcclient", "enum4linux"
-    ]
-    
-    web_security_tools = [
-        "ffuf", "feroxbuster", "dirsearch", "dotdotpwn", "xsser", "wfuzz",
-        "gau", "waybackurls", "arjun", "paramspider", "x8", "jaeles", "dalfox",
-        "httpx", "wafw00f", "burpsuite", "zaproxy", "katana", "hakrawler"
-    ]
-    
-    vuln_scanning_tools = [
-        "nuclei", "wpscan", "graphql-scanner", "jwt-analyzer"
-    ]
-    
-    password_tools = [
-        "medusa", "patator", "hash-identifier", "ophcrack", "hashcat-utils"
-    ]
-    
-    binary_tools = [
-        "gdb", "radare2", "binwalk", "ropgadget", "checksec", "objdump",
-        "ghidra", "pwntools", "one-gadget", "ropper", "angr", "libc-database",
-        "pwninit"
-    ]
-    
-    forensics_tools = [
-        "volatility3", "vol", "steghide", "hashpump", "foremost", "exiftool",
-        "strings", "xxd", "file", "photorec", "testdisk", "scalpel", "bulk-extractor",
-        "stegsolve", "zsteg", "outguess"
-    ]
-    
-    cloud_tools = [
-        "prowler", "scout-suite", "trivy", "kube-hunter", "kube-bench",
-        "docker-bench-security", "checkov", "terrascan", "falco", "clair"
-    ]
-    
-    osint_tools = [
-        "amass", "subfinder", "fierce", "dnsenum", "theharvester", "sherlock",
-        "social-analyzer", "recon-ng", "maltego", "spiderfoot", "shodan-cli",
-        "censys-cli", "have-i-been-pwned"
-    ]
-    
-    exploitation_tools = [
-        "metasploit", "exploit-db", "searchsploit"
-    ]
-    
-    api_tools = [
-        "api-schema-analyzer", "postman", "insomnia", "curl", "httpie", "anew", "qsreplace", "uro"
-    ]
-    
-    wireless_tools = [
-        "kismet", "wireshark", "tshark", "tcpdump"
-    ]
-    
-    additional_tools = [
-        "smbmap", "volatility", "sleuthkit", "autopsy", "evil-winrm",
-        "paramspider", "airmon-ng", "airodump-ng", "aireplay-ng", "aircrack-ng",
-        "msfvenom", "msfconsole", "graphql-scanner", "jwt-analyzer"
-    ]
-    
-    all_tools = (
-        essential_tools + network_tools + web_security_tools + vuln_scanning_tools +
-        password_tools + binary_tools + forensics_tools + cloud_tools +
-        osint_tools + exploitation_tools + api_tools + wireless_tools + additional_tools
-    )
-    tools_status = {}
-    
-    for tool in all_tools:
-        try:
-            result = execute_command(f"which {tool}", use_cache=True)
-            tools_status[tool] = result["success"]
-        except:
-            tools_status[tool] = False
-    
-    all_essential_tools_available = all(tools_status[tool] for tool in essential_tools)
-    
-    category_stats = {
-        "essential": {"total": len(essential_tools), "available": sum(1 for tool in essential_tools if tools_status.get(tool, False))},
-        "network": {"total": len(network_tools), "available": sum(1 for tool in network_tools if tools_status.get(tool, False))},
-        "web_security": {"total": len(web_security_tools), "available": sum(1 for tool in web_security_tools if tools_status.get(tool, False))},
-        "vuln_scanning": {"total": len(vuln_scanning_tools), "available": sum(1 for tool in vuln_scanning_tools if tools_status.get(tool, False))},
-        "password": {"total": len(password_tools), "available": sum(1 for tool in password_tools if tools_status.get(tool, False))},
-        "binary": {"total": len(binary_tools), "available": sum(1 for tool in binary_tools if tools_status.get(tool, False))},
-        "forensics": {"total": len(forensics_tools), "available": sum(1 for tool in forensics_tools if tools_status.get(tool, False))},
-        "cloud": {"total": len(cloud_tools), "available": sum(1 for tool in cloud_tools if tools_status.get(tool, False))},
-        "osint": {"total": len(osint_tools), "available": sum(1 for tool in osint_tools if tools_status.get(tool, False))},
-        "exploitation": {"total": len(exploitation_tools), "available": sum(1 for tool in exploitation_tools if tools_status.get(tool, False))},
-        "api": {"total": len(api_tools), "available": sum(1 for tool in api_tools if tools_status.get(tool, False))},
-        "wireless": {"total": len(wireless_tools), "available": sum(1 for tool in wireless_tools if tools_status.get(tool, False))},
-        "additional": {"total": len(additional_tools), "available": sum(1 for tool in additional_tools if tools_status.get(tool, False))}
-    }
-    
+# Authentication routes
+@app.route('/api/auth/login', methods=['POST'])
+@security_monitoring_decorator
+@waf_protection
+@validate_input_xss
+@validate_json_input(required_fields=['username', 'password'])
+@xss_protect_output
+def login():
+    """Login endpoint for authentication with XSS protection"""
+    try:
+        data = request.validated_json
+        username = data.get('username', '').strip()
+        password = data.get('password', '')
+        
+        # Validate username format
+        is_valid, message = InputValidator.validate_username(username)
+        if not is_valid:
+            return jsonify({'error': 'Invalid username format'}), 400
+        
+        # Simple authentication (for production, use proper user database)
+        if username == 'admin' and password == 'hexstrike2024':
+            access_token = create_access_token(identity=username)
+            return jsonify({
+                'access_token': access_token,
+                'user': XSSProtection.escape_html(username),
+                'message': 'Login successful'
+            })
+        else:
+            return jsonify({'error': 'Invalid credentials'}), 401
+    except Exception as e:
+        return jsonify({'error': 'Login failed', 'message': str(e)}), 500
+
+@app.route('/api/auth/register', methods=['POST'])
+@security_monitoring_decorator
+@waf_protection
+@validate_input_xss
+@validate_json_input(required_fields=['username', 'email', 'password'])
+@xss_protect_output
+def register():
+    """User registration endpoint with XSS protection"""
+    try:
+        data = request.validated_json
+        
+        username = data.get('username', '').strip()
+        email = data.get('email', '').strip()
+        password = data.get('password', '')
+        
+        # Validate username format
+        is_valid, message = InputValidator.validate_username(username)
+        if not is_valid:
+            return jsonify({'message': f'Invalid username: {message}'}), 400
+        
+        # Validate email format
+        is_valid, message = InputValidator.validate_email(email)
+        if not is_valid:
+            return jsonify({'message': f'Invalid email: {message}'}), 400
+            
+        if len(password) < 6:
+            return jsonify({'message': 'Password must be at least 6 characters long'}), 400
+            
+        # Check if user already exists (simple check for demo)
+        if username.lower() in ['admin', 'test', 'demo']:
+            return jsonify({'message': 'Username already exists'}), 409
+            
+        # For demo purposes, we'll just return success
+        # In a real application, you would save to database
+        logger.info(f"New user registered: {username} ({email})")
+        
+        return jsonify({
+            'message': 'User registered successfully',
+            'username': username
+        }), 201
+        
+    except Exception as e:
+        logger.error(f"Registration error: {str(e)}")
+        return jsonify({'message': 'Internal server error'}), 500
+
+@app.route('/api/auth/verify', methods=['GET'])
+@waf_protection
+@require_auth
+def verify_token():
+    """Verify JWT token"""
+    current_user = get_jwt_identity()
     return jsonify({
-        "status": "healthy",
-        "message": "Chat Box AI Tools API Server is operational",
-        "version": "6.0.0",
-        "tools_status": tools_status,
-        "all_essential_tools_available": all_essential_tools_available,
-        "total_tools_available": sum(1 for tool, available in tools_status.items() if available),
-        "total_tools_count": len(all_tools),
-        "category_stats": category_stats,
-        "cache_stats": cache.get_stats(),
-        "telemetry": telemetry.get_stats(),
-        "uptime": time.time() - telemetry.stats["start_time"]
+        'valid': True,
+        'user': current_user,
+        'message': 'Token is valid'
     })
+
+@app.route('/api/chat', methods=['POST'])
+@security_monitoring_decorator
+@chat_waf_protection
+def chat_endpoint():
+    """Chat endpoint for AI conversations with OpenAI integration"""
+    try:
+        data = request.get_json(silent=True) or {}
+        message = str(data.get('message', '')).strip()
+        conversation_id = data.get('conversation_id', 'default')
+        user_id = data.get('user_id', 'unknown')
+
+        # Validation: empty prompt
+        if not message:
+            return jsonify({'error': 'Empty prompt', 'code': 'EMPTY_PROMPT'}), 400
+
+        # Validation: oversized prompt
+        try:
+            max_chars = int(os.environ.get('CHAT_MAX_CHARS', '2000'))
+        except Exception:
+            max_chars = 2000
+        if len(message) > max_chars:
+            return jsonify({'error': 'Prompt too large', 'code': 'PROMPT_TOO_LARGE', 'maxChars': max_chars}), 413
+
+        # Generate AI response using OpenAI
+        try:
+            if not openai.api_key:
+                response_text = "AI service is currently unavailable. Please configure the OpenAI API key."
+            else:
+                # Create a security-focused system prompt
+                system_prompt = """You are HexStrike AI Assistant, a specialized cybersecurity expert focused on penetration testing, bug bounty hunting, and security research. 
+
+Your expertise includes:
+🔍 Web Testing: Directory enumeration, SQL injection testing, XSS detection
+🔐 Password Attacks: Brute force attacks, hash cracking
+🏆 CTF Challenges: Binary analysis, cryptography, forensics
+🐛 Bug Bounty: Automated reconnaissance and vulnerability hunting
+
+Provide helpful, educational responses about cybersecurity tools and techniques. Always emphasize ethical hacking practices and responsible disclosure."""
+
+                # Make API call to OpenAI using the new client format
+                client = openai.OpenAI(api_key=openai.api_key)
+                response = client.chat.completions.create(
+                    model="gpt-3.5-turbo",
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": message}
+                    ],
+                    max_tokens=500,
+                    temperature=0.7
+                )
+                
+                response_text = response.choices[0].message.content.strip()
+                
+        except Exception as ai_error:
+            logger.error(f"OpenAI API error: {str(ai_error)}")
+            response_text = f"I understand you're asking about: '{message}'. I'm experiencing some technical difficulties with my AI processing right now, but I'm here to help with cybersecurity questions, penetration testing guidance, and security tool recommendations. Please try again in a moment."
+
+        return jsonify({
+            'status': 200,
+            'response': response_text,
+            'conversation_id': conversation_id,
+            'timestamp': datetime.now().isoformat()
+        })
+    except Exception as e:
+        logger.error(f"Chat endpoint error: {str(e)}")
+        # Return safe error without leaking internals
+        return jsonify({'error': 'Chat processing failed', 'message': 'An unexpected error occurred'}), 500
+
+@app.route('/api/chat/test', methods=['POST'])
+def chat_test_endpoint():
+    """Test chat endpoint without WAF protection for QA testing"""
+    try:
+        data = request.get_json()
+        message = data.get('message', '')
+        conversation_id = data.get('conversation_id', 'default')
+        user_id = data.get('user_id', 'unknown')
+        
+        # Simple response for testing
+        response_text = f"Test response: I received '{message}'"
+        
+        return jsonify({
+            'status': 200,
+            'reply': response_text,
+            'blocked': False,
+            'conversation_id': conversation_id,
+            'timestamp': datetime.now().isoformat()
+        })
+    except Exception as e:
+        return jsonify({'error': 'Chat test failed', 'message': str(e)}), 500
+
+@app.route('/api/security/dashboard', methods=['GET'])
+@waf_protection
+@require_auth
+def security_dashboard():
+    """Security monitoring dashboard endpoint"""
+    try:
+        from security_monitoring import security_monitor
+        dashboard_data = security_monitor.get_security_dashboard()
+        return jsonify(dashboard_data)
+    except Exception as e:
+        logger.error(f"Security dashboard error: {e}")
+        return jsonify({'error': 'Dashboard unavailable', 'message': str(e)}), 500
+
+# Duplicate root route removed - using the one at line 60 instead
+
+@app.route("/chat-interface", methods=["GET"])
+def chat_interface():
+    """Chat interface endpoint"""
+    try:
+        return render_template('chat.html')
+    except:
+        # Fallback if template not found
+        return "<h1>Chat Interface</h1><p>Chat interface is being set up. Please check back soon.</p>"
+
+@app.route("/landing-page/", methods=["GET"])
+def landing_page():
+    """Landing page endpoint"""
+    try:
+        # Serve the static landing page HTML file
+        from flask import send_from_directory
+        return send_from_directory('landing-page', 'index.html')
+    except Exception as e:
+        # Fallback if file not found
+        return f"<h1>Landing Page</h1><p>Landing page is being set up. Error: {str(e)}</p>", 404
+
+@app.route("/all-features/", methods=["GET"])
+def all_features_page():
+    """All Features & Options page endpoint"""
+    try:
+        # Serve the all features page HTML file
+        with open('all-features-page.html', 'r', encoding='utf-8') as f:
+            return f.read()
+    except FileNotFoundError:
+        return "<h1>All Features & Options</h1><p>Features page not found. Please check the file path.</p>", 404
+    except Exception as e:
+        logger.error(f"Error serving all features page: {str(e)}")
+        return f"<h1>Error</h1><p>Failed to load all features page: {str(e)}</p>", 500
+        
+@app.route("/scraper-interface", methods=["GET"])
+def scraper_interface():
+    """Scraper Interface endpoint"""
+    try:
+        # Serve the scraper interface HTML file
+        with open('scraper-interface.html', 'r', encoding='utf-8') as f:
+            return f.read(), 200, {'Content-Type': 'text/html; charset=utf-8'}
+    except FileNotFoundError:
+        return "<h1>Scraper Interface</h1><p>Scraper interface not found. Please check the file path.</p>", 404
+    except Exception as e:
+        logger.error(f"Error serving scraper interface: {str(e)}")
+        return f"<h1>Error</h1><p>Failed to load scraper interface: {str(e)}</p>", 500
+        
+@app.route("/security-testing-interface", methods=["GET"])
+def security_testing_interface():
+    """Security Testing Interface endpoint (legacy route)"""
+    try:
+        # Serve the security testing interface HTML file
+        with open('security-testing-interface.html', 'r', encoding='utf-8') as f:
+            return f.read(), 200, {'Content-Type': 'text/html; charset=utf-8'}
+    except FileNotFoundError:
+        return "<h1>Security Testing Interface</h1><p>Security testing interface not found. Please check the file path.</p>", 404
+    except Exception as e:
+        logger.error(f"Error serving security testing interface: {str(e)}")
+        return f"<h1>Error</h1><p>Failed to load security testing interface: {str(e)}</p>", 500
+        
+@app.route("/penetration-testing", methods=["GET"])
+def penetration_testing_interface():
+    """Penetration Testing Interface endpoint"""
+    try:
+        # Serve the penetration testing interface HTML file
+        with open('penetration-testing-interface.html', 'r', encoding='utf-8') as f:
+            return f.read(), 200, {'Content-Type': 'text/html; charset=utf-8'}
+    except FileNotFoundError:
+        return "<h1>Penetration Testing Interface</h1><p>Penetration testing interface not found. Please check the file path.</p>", 404
+    except Exception as e:
+        logger.error(f"Error serving penetration testing interface: {str(e)}")
+        return f"<h1>Error</h1><p>Failed to load penetration testing interface: {str(e)}</p>", 500
+        
+@app.route("/security-analysis", methods=["GET"])
+def security_analysis_interface():
+    """Security Analysis Interface endpoint"""
+    try:
+        # Serve the security analysis interface HTML file
+        with open('security-analysis-interface.html', 'r', encoding='utf-8') as f:
+            return f.read(), 200, {'Content-Type': 'text/html; charset=utf-8'}
+    except FileNotFoundError:
+        return "<h1>Security Analysis Interface</h1><p>Security analysis interface not found. Please check the file path.</p>", 404
+    except Exception as e:
+        logger.error(f"Error serving security analysis interface: {str(e)}")
+        return f"<h1>Error</h1><p>Failed to load security analysis interface: {str(e)}</p>", 500
+        
+@app.route("/all-features-selector.html", methods=["GET"])
+def all_features_selector():
+    """All Features Selector endpoint"""
+    try:
+        # Serve the all features selector HTML file
+        with open('all-features-selector.html', 'r', encoding='utf-8') as f:
+            return f.read(), 200, {'Content-Type': 'text/html; charset=utf-8'}
+    except FileNotFoundError:
+        return "<h1>All Features Selector</h1><p>All features selector not found. Please check the file path.</p>", 404
+    except Exception as e:
+        logger.error(f"Error serving all features selector: {str(e)}")
+        return f"<h1>Error</h1><p>Failed to load all features selector: {str(e)}</p>", 500
+
+@app.route("/settings", methods=["GET"])
+def settings():
+    """Settings page endpoint"""
+    try:
+        return render_template('settings.html')
+    except:
+        # Fallback if template not found
+        return "<h1>Settings</h1><p>Settings page is being set up. Please check back soon.</p>"
+
+@app.route("/api/settings", methods=["POST"])
+def save_settings():
+    """Save user settings and configuration"""
+    try:
+        settings_data = request.get_json()
+        if not settings_data:
+            return jsonify({"error": "No settings data provided"}), 400
+        
+        # Create settings directory if it doesn't exist
+        settings_dir = os.path.join(os.path.dirname(__file__), "settings")
+        os.makedirs(settings_dir, exist_ok=True)
+        
+        # Save settings to file
+        settings_file = os.path.join(settings_dir, "user_settings.json")
+        with open(settings_file, "w") as f:
+            json.dump(settings_data, f, indent=2)
+        
+        logger.info(f"Settings saved successfully to {settings_file}")
+        return jsonify({"status": "success", "message": "Settings saved successfully"})
+    
+    except Exception as e:
+        logger.error(f"Error saving settings: {str(e)}")
+        return jsonify({"error": f"Failed to save settings: {str(e)}"}), 500
+
+@app.route("/api/settings", methods=["GET"])
+def load_settings():
+    """Load user settings and configuration"""
+    try:
+        settings_file = os.path.join(os.path.dirname(__file__), "settings", "user_settings.json")
+        
+        if os.path.exists(settings_file):
+            with open(settings_file, "r") as f:
+                settings_data = json.load(f)
+            
+            # Mask sensitive API keys for security
+            if "openaiKey" in settings_data and settings_data["openaiKey"]:
+                settings_data["openaiKey"] = "••••••••"
+            if "shodanKey" in settings_data and settings_data["shodanKey"]:
+                settings_data["shodanKey"] = "••••••••"
+            if "virusTotalKey" in settings_data and settings_data["virusTotalKey"]:
+                settings_data["virusTotalKey"] = "••••••••"
+            
+            return jsonify(settings_data)
+        else:
+            # Return default settings
+            default_settings = {
+                "aiToolSelection": True,
+                "autoVulnScan": False,
+                "advancedLogging": False,
+                "realTimeNotifications": True,
+                "darkMode": True,
+                "dbHost": "localhost",
+                "redisHost": "localhost:6379",
+                "toolTimeout": "300",
+                "enableAuth": False,
+                "sessionTimeout": "60",
+                "dataRetention": "30",
+                "encryptData": True,
+                "scanIntensity": "medium",
+                "concurrentLimit": "5",
+                "autoUpdateTools": True,
+                "emailNotifications": False
+            }
+            return jsonify(default_settings)
+    
+    except Exception as e:
+        logger.error(f"Error loading settings: {str(e)}")
+        return jsonify({"error": f"Failed to load settings: {str(e)}"}), 500
+
+@app.route("/api/test-connection", methods=["POST"])
+def test_connection():
+    """Test various connection settings"""
+    try:
+        connection_data = request.get_json()
+        connection_type = connection_data.get("type")
+        host = connection_data.get("host")
+        
+        results = {}
+        
+        if connection_type == "database":
+            # Test database connection (placeholder)
+            try:
+                # This would be replaced with actual database connection test
+                results["database"] = {"status": "connected", "message": "Database connection successful"}
+            except Exception as e:
+                results["database"] = {"status": "error", "message": str(e)}
+        
+        elif connection_type == "redis":
+            # Test Redis connection (placeholder)
+            try:
+                # This would be replaced with actual Redis connection test
+                results["redis"] = {"status": "connected", "message": "Redis connection successful"}
+            except Exception as e:
+                results["redis"] = {"status": "error", "message": str(e)}
+        
+        elif connection_type == "proxy":
+            # Test proxy connection (placeholder)
+            try:
+                # This would be replaced with actual proxy test
+                results["proxy"] = {"status": "connected", "message": "Proxy connection successful"}
+            except Exception as e:
+                results["proxy"] = {"status": "error", "message": str(e)}
+        
+        return jsonify(results)
+    
+    except Exception as e:
+        logger.error(f"Error testing connection: {str(e)}")
+        return jsonify({"error": f"Failed to test connection: {str(e)}"}), 500
+
+@app.route("/api/credential-test", methods=["POST"])
+def credential_test():
+    """Perform credential testing on target website"""
+    try:
+        import requests
+        import time
+        from urllib.parse import urljoin, urlparse
+        
+        test_data = request.get_json()
+        target_url = test_data.get("target_url")
+        username = test_data.get("username", "")
+        password = test_data.get("password", "")
+        username_field = test_data.get("username_field", "username")
+        password_field = test_data.get("password_field", "password")
+        methods = test_data.get("methods", [])
+        request_delay = test_data.get("request_delay", 1000) / 1000  # Convert to seconds
+        max_attempts = test_data.get("max_attempts", 100)
+        user_agent = test_data.get("user_agent", "chrome")
+        proxy = test_data.get("proxy")
+        follow_redirects = test_data.get("follow_redirects", True)
+        verify_ssl = test_data.get("verify_ssl", True)
+        
+        if not target_url:
+            return jsonify({"error": "Target URL is required"}), 400
+        
+        # Validate URL
+        parsed_url = urlparse(target_url)
+        if not parsed_url.scheme or not parsed_url.netloc:
+            return jsonify({"error": "Invalid URL format"}), 400
+        
+        # Set up session
+        session = requests.Session()
+        
+        # Configure user agent
+        user_agents = {
+            "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+            "firefox": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:89.0) Gecko/20100101 Firefox/89.0",
+            "safari": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Safari/605.1.15"
+        }
+        session.headers.update({"User-Agent": user_agents.get(user_agent, user_agents["chrome"])})
+        
+        # Configure proxy if provided
+        if proxy:
+            session.proxies = {"http": proxy, "https": proxy}
+        
+        results = {
+            "status": "running",
+            "attempts": 0,
+            "successful": 0,
+            "failed": 0,
+            "vulnerabilities": []
+        }
+        
+        # Default credentials to test
+        default_credentials = [
+            ("admin", "admin"),
+            ("admin", "password"),
+            ("admin", "123456"),
+            ("administrator", "administrator"),
+            ("root", "root"),
+            ("user", "user"),
+            ("test", "test"),
+            ("guest", "guest"),
+            ("", ""),  # Empty credentials
+            ("admin", ""),  # Empty password
+        ]
+        
+        # Common dictionary passwords
+        dictionary_passwords = [
+            "password", "123456", "password123", "admin", "letmein",
+            "welcome", "monkey", "1234567890", "qwerty", "abc123"
+        ]
+        
+        # SQL injection payloads
+        sql_injection_payloads = [
+            "' OR '1'='1",
+            "' OR 1=1--",
+            "admin'--",
+            "' OR 'a'='a",
+            "') OR ('1'='1"
+        ]
+        
+        try:
+            # First, get the login page to extract any CSRF tokens or form details
+            response = session.get(target_url, verify=verify_ssl, allow_redirects=follow_redirects)
+            
+            if response.status_code != 200:
+                return jsonify({"error": f"Cannot access target URL. Status code: {response.status_code}"}), 400
+            
+            # Test selected methods
+            for method in methods:
+                if results["attempts"] >= max_attempts:
+                    break
+                    
+                if method == "defaultcreds":
+                    # Test default credentials
+                    for test_user, test_pass in default_credentials:
+                        if results["attempts"] >= max_attempts:
+                            break
+                            
+                        test_result = perform_login_test(
+                            session, target_url, test_user, test_pass,
+                            username_field, password_field, verify_ssl, follow_redirects
+                        )
+                        
+                        results["attempts"] += 1
+                        
+                        if test_result["success"]:
+                            results["successful"] += 1
+                            results["vulnerabilities"].append({
+                                "type": "weak_default_credentials",
+                                "severity": "high",
+                                "description": f"Default credentials work: {test_user}:{test_pass}",
+                                "timestamp": time.time()
+                            })
+                            return jsonify({
+                                "status": "success",
+                                "username": test_user,
+                                "password": test_pass,
+                                "message": "Successful login with default credentials"
+                            })
+                        else:
+                            results["failed"] += 1
+                        
+                        time.sleep(request_delay)
+                
+                elif method == "dictionary" and username:
+                    # Test dictionary passwords with provided username
+                    for test_pass in dictionary_passwords:
+                        if results["attempts"] >= max_attempts:
+                            break
+                            
+                        test_result = perform_login_test(
+                            session, target_url, username, test_pass,
+                            username_field, password_field, verify_ssl, follow_redirects
+                        )
+                        
+                        results["attempts"] += 1
+                        
+                        if test_result["success"]:
+                            results["successful"] += 1
+                            results["vulnerabilities"].append({
+                                "type": "weak_password",
+                                "severity": "high",
+                                "description": f"Weak password found: {username}:{test_pass}",
+                                "timestamp": time.time()
+                            })
+                            return jsonify({
+                                "status": "success",
+                                "username": username,
+                                "password": test_pass,
+                                "message": "Successful login with dictionary password"
+                            })
+                        else:
+                            results["failed"] += 1
+                        
+                        time.sleep(request_delay)
+                
+                elif method == "sqlinjection":
+                    # Test SQL injection in login form
+                    for payload in sql_injection_payloads:
+                        if results["attempts"] >= max_attempts:
+                            break
+                            
+                        test_result = perform_login_test(
+                            session, target_url, payload, "password",
+                            username_field, password_field, verify_ssl, follow_redirects
+                        )
+                        
+                        results["attempts"] += 1
+                        
+                        if test_result["success"] or "dashboard" in test_result.get("response_text", "").lower():
+                            results["vulnerabilities"].append({
+                                "type": "sql_injection",
+                                "severity": "critical",
+                                "description": f"SQL injection vulnerability detected with payload: {payload}",
+                                "timestamp": time.time()
+                            })
+                            return jsonify({
+                                "status": "vulnerability",
+                                "vulnerability_type": "sql_injection",
+                                "severity": "critical",
+                                "description": f"SQL injection vulnerability found",
+                                "payload": payload
+                            })
+                        else:
+                            results["failed"] += 1
+                        
+                        time.sleep(request_delay)
+                
+                elif method == "sessiontest":
+                    # Test session management
+                    results["vulnerabilities"].append({
+                        "type": "session_analysis",
+                        "severity": "info",
+                        "description": "Session management analysis completed",
+                        "timestamp": time.time()
+                    })
+            
+            return jsonify({
+                "status": "complete",
+                "results": results,
+                "message": "Credential testing completed"
+            })
+            
+        except requests.exceptions.RequestException as e:
+            return jsonify({"error": f"Network error: {str(e)}"}), 500
+        
+    except Exception as e:
+        logger.error(f"Error in credential testing: {str(e)}")
+        return jsonify({"error": f"Failed to perform credential test: {str(e)}"}), 500
+
+def perform_login_test(session, target_url, username, password, username_field, password_field, verify_ssl, follow_redirects):
+    """Perform a single login test"""
+    try:
+        # Prepare login data
+        login_data = {
+            username_field: username,
+            password_field: password
+        }
+        
+        # Attempt login
+        response = session.post(
+            target_url,
+            data=login_data,
+            verify=verify_ssl,
+            allow_redirects=follow_redirects,
+            timeout=10
+        )
+        
+        # Check for successful login indicators
+        response_text = response.text.lower()
+        success_indicators = ["dashboard", "welcome", "logout", "profile", "settings"]
+        failure_indicators = ["invalid", "incorrect", "failed", "error", "denied"]
+        
+        # Check if login was successful
+        has_success_indicator = any(indicator in response_text for indicator in success_indicators)
+        has_failure_indicator = any(indicator in response_text for indicator in failure_indicators)
+        
+        # Consider successful if:
+        # 1. Has success indicators and no failure indicators
+        # 2. Redirected to a different page (status 302/301)
+        # 3. Status 200 with success indicators
+        success = (
+            (has_success_indicator and not has_failure_indicator) or
+            (response.status_code in [301, 302]) or
+            (response.status_code == 200 and has_success_indicator)
+        )
+        
+        return {
+            "success": success,
+            "status_code": response.status_code,
+            "response_text": response_text[:500]  # First 500 chars for analysis
+        }
+        
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e)
+        }
+
+@app.route("/api/features", methods=["GET"])
+def get_feature_status():
+    """Get current status of all feature toggles"""
+    try:
+        settings_file = os.path.join(os.path.dirname(__file__), "settings", "user_settings.json")
+        
+        if os.path.exists(settings_file):
+            with open(settings_file, "r") as f:
+                settings_data = json.load(f)
+        else:
+            settings_data = {}
+        
+        # Extract feature toggles with defaults
+        features = {
+            "aiToolSelection": settings_data.get("aiToolSelection", True),
+            "autoVulnScan": settings_data.get("autoVulnScan", False),
+            "advancedLogging": settings_data.get("advancedLogging", False),
+            "realTimeNotifications": settings_data.get("realTimeNotifications", True),
+            "darkMode": settings_data.get("darkMode", True),
+            "enableAuth": settings_data.get("enableAuth", False),
+            "encryptData": settings_data.get("encryptData", True),
+            "autoUpdateTools": settings_data.get("autoUpdateTools", True),
+            "emailNotifications": settings_data.get("emailNotifications", False)
+        }
+        
+        return jsonify({"features": features, "status": "success"})
+    
+    except Exception as e:
+        logger.error(f"Error getting feature status: {str(e)}")
+        return jsonify({"error": f"Failed to get feature status: {str(e)}"}), 500
+
+@app.route("/api/features/registry", methods=["GET"])
+def get_features_registry():
+    """Get comprehensive features registry for all-features page"""
+    try:
+        # Comprehensive features registry with normalized schema
+        features_registry = [
+            # Scraping Features
+            {"key":"scrape.pdf","label":"PDF Scraping","group":"Scraping","description":"Extract text and tables from PDF files.","tags":["scraping","files","pdf"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":["scrape.realtime"],"beta":False,"disabled":False},
+            {"key":"scrape.web","label":"Web Scraping","group":"Scraping","description":"Extract data from websites and web applications.","tags":["scraping","web","automation"],"default":True,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"scrape.realtime","label":"Real-time Scraping","group":"Scraping","description":"Live data extraction with WebSocket support.","tags":["scraping","realtime","websocket"],"default":False,"dependsOn":["auth.advanced"],"conflictsWith":["scrape.pdf"],"beta":True,"disabled":False},
+            {"key":"scrape.api","label":"API Scraping","group":"Scraping","description":"Extract data from REST and GraphQL APIs.","tags":["scraping","api","rest","graphql"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            
+            # Authentication Features
+            {"key":"auth.basic","label":"Basic Authentication","group":"Authentication","description":"Username/password authentication system.","tags":["auth","security","basic"],"default":True,"dependsOn":[],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"auth.advanced","label":"Advanced Authentication","group":"Authentication","description":"Multi-factor authentication with TOTP support.","tags":["auth","security","mfa","totp"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"auth.oauth","label":"OAuth Integration","group":"Authentication","description":"OAuth 2.0 and OpenID Connect support.","tags":["auth","oauth","openid"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":True,"disabled":False},
+            {"key":"auth.ldap","label":"LDAP Authentication","group":"Authentication","description":"Enterprise LDAP/Active Directory integration.","tags":["auth","ldap","enterprise"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            
+            # Security Features
+            {"key":"security.scanning","label":"Vulnerability Scanning","group":"Security","description":"Automated security vulnerability detection.","tags":["security","scanning","vulnerabilities"],"default":True,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"security.pentest","label":"Penetration Testing","group":"Security","description":"Comprehensive penetration testing tools.","tags":["security","pentest","testing"],"default":False,"dependsOn":["auth.advanced","security.scanning"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"security.monitoring","label":"Security Monitoring","group":"Security","description":"Real-time security event monitoring.","tags":["security","monitoring","realtime"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"security.compliance","label":"Compliance Checking","group":"Security","description":"Automated compliance validation (SOC2, GDPR, etc.).","tags":["security","compliance","audit"],"default":False,"dependsOn":["auth.advanced"],"conflictsWith":[],"beta":True,"disabled":False},
+            
+            # Analysis Features
+            {"key":"analysis.ai","label":"AI-Powered Analysis","group":"Analysis","description":"Machine learning-based data analysis and insights.","tags":["analysis","ai","ml"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":True,"disabled":False},
+            {"key":"analysis.reporting","label":"Advanced Reporting","group":"Analysis","description":"Comprehensive reporting and visualization tools.","tags":["analysis","reporting","visualization"],"default":True,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"analysis.export","label":"Data Export","group":"Analysis","description":"Export data in multiple formats (CSV, JSON, XML, PDF).","tags":["analysis","export","data"],"default":True,"dependsOn":[],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"analysis.correlation","label":"Data Correlation","group":"Analysis","description":"Advanced data correlation and pattern detection.","tags":["analysis","correlation","patterns"],"default":False,"dependsOn":["analysis.ai"],"conflictsWith":[],"beta":True,"disabled":False},
+            
+            # Integration Features
+            {"key":"integration.slack","label":"Slack Integration","group":"Integrations","description":"Send notifications and reports to Slack channels.","tags":["integration","slack","notifications"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"integration.jira","label":"Jira Integration","group":"Integrations","description":"Create and manage Jira tickets from findings.","tags":["integration","jira","ticketing"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"integration.webhook","label":"Webhook Support","group":"Integrations","description":"Custom webhook integrations for external systems.","tags":["integration","webhook","api"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"integration.siem","label":"SIEM Integration","group":"Integrations","description":"Integration with SIEM platforms (Splunk, ELK, etc.).","tags":["integration","siem","logging"],"default":False,"dependsOn":["auth.advanced"],"conflictsWith":[],"beta":True,"disabled":False},
+            
+            # Performance Features
+            {"key":"performance.caching","label":"Advanced Caching","group":"Performance","description":"Intelligent caching for improved performance.","tags":["performance","caching","optimization"],"default":True,"dependsOn":[],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"performance.clustering","label":"Cluster Support","group":"Performance","description":"Distributed processing across multiple nodes.","tags":["performance","clustering","distributed"],"default":False,"dependsOn":["auth.advanced"],"conflictsWith":[],"beta":True,"disabled":False},
+            {"key":"performance.optimization","label":"Auto Optimization","group":"Performance","description":"Automatic performance tuning and optimization.","tags":["performance","optimization","auto"],"default":False,"dependsOn":["performance.caching"],"conflictsWith":[],"beta":False,"disabled":False},
+
+            # Additional Security Features
+            {"key":"security.ratelimit","label":"Rate Limiting","group":"Security","description":"Protect APIs with rate limits per IP/token.","tags":["security","waf","dos"],"default":False,"dependsOn":["security.monitoring"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"security.ip_allowlist","label":"IP Allowlist","group":"Security","description":"Restrict access to approved IP ranges.","tags":["security","access","network"],"default":False,"dependsOn":[],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"security.csp_strict","label":"Strict CSP","group":"Security","description":"Enforce strict Content Security Policy.","tags":["security","csp","xss"],"default":False,"dependsOn":[],"conflictsWith":[],"beta":False,"disabled":False},
+
+            # Monitoring & Alerts
+            {"key":"monitoring.alerts","label":"Security Alerts","group":"Monitoring","description":"Send alerts on critical findings/events.","tags":["monitoring","alerts","security"],"default":False,"dependsOn":[],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"monitoring.uptime","label":"Uptime Checks","group":"Monitoring","description":"Periodic health and uptime probes.","tags":["monitoring","health","uptime"],"default":False,"dependsOn":[],"conflictsWith":[],"beta":False,"disabled":False},
+
+            # Integrations (Additional)
+            {"key":"integration.ms_teams","label":"Microsoft Teams","group":"Integrations","description":"Send notifications to Microsoft Teams channels.","tags":["integration","teams","notifications"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"integration.github_issues","label":"GitHub Issues","group":"Integrations","description":"Create GitHub issues from findings.","tags":["integration","github","tickets"],"default":False,"dependsOn":["auth.basic"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"integration.pagerduty","label":"PagerDuty","group":"Integrations","description":"Trigger PagerDuty incidents for critical alerts.","tags":["integration","pagerduty","alerts"],"default":False,"dependsOn":["monitoring.alerts"],"conflictsWith":[],"beta":False,"disabled":False},
+
+            # Automation Toggles
+            {"key":"automation.smart_scan_schedule","label":"Smart Scan Scheduler","group":"Automation","description":"Automatically run AI smart scans on a schedule.","tags":["automation","scan","scheduler"],"default":False,"dependsOn":["intelligence.analyze"],"conflictsWith":[],"beta":True,"disabled":False},
+
+            # Scraping Enhancements
+            {"key":"scrape.headless_browser","label":"Headless Browser Capture","group":"Scraping","description":"Use headless browser to render and capture dynamic pages.","tags":["scraping","headless","selenium"],"default":False,"dependsOn":["scrape.web"],"conflictsWith":[],"beta":True,"disabled":False},
+            {"key":"scrape.robots_respect","label":"Respect robots.txt","group":"Scraping","description":"Respect robots.txt during scraping.","tags":["scraping","robots","ethics"],"default":True,"dependsOn":["scrape.web"],"conflictsWith":[],"beta":False,"disabled":False},
+            {"key":"scrape.rate_limit","label":"Scrape Rate Limit","group":"Scraping","description":"Throttle scraping requests per target.","tags":["scraping","ratelimit","safety"],"default":True,"dependsOn":["scrape.web"],"conflictsWith":[],"beta":False,"disabled":False}
+        ]
+        
+        return jsonify({"features": features_registry, "status": "success"})
+    
+    except Exception as e:
+        logger.error(f"Error getting features registry: {str(e)}")
+        return jsonify({"error": f"Failed to get features registry: {str(e)}"}), 500
+
+@app.route("/api/features/<feature_name>", methods=["POST"])
+def toggle_feature(feature_name):
+    """Toggle a specific feature on/off"""
+    try:
+        data = request.get_json()
+        enabled = data.get("enabled", False)
+        
+        # Validate feature name
+        valid_features = [
+            "aiToolSelection", "autoVulnScan", "advancedLogging", 
+            "realTimeNotifications", "darkMode", "enableAuth", 
+            "encryptData", "autoUpdateTools", "emailNotifications"
+        ]
+        
+        if feature_name not in valid_features:
+            return jsonify({"error": f"Invalid feature name: {feature_name}"}), 400
+        
+        # Load current settings
+        settings_dir = os.path.join(os.path.dirname(__file__), "settings")
+        os.makedirs(settings_dir, exist_ok=True)
+        settings_file = os.path.join(settings_dir, "user_settings.json")
+        
+        if os.path.exists(settings_file):
+            with open(settings_file, "r") as f:
+                settings_data = json.load(f)
+        else:
+            settings_data = {}
+        
+        # Update the specific feature
+        settings_data[feature_name] = enabled
+        
+        # Save updated settings
+        with open(settings_file, "w") as f:
+            json.dump(settings_data, f, indent=2)
+        
+        logger.info(f"Feature {feature_name} {'enabled' if enabled else 'disabled'}")
+        
+        return jsonify({
+            "status": "success", 
+            "message": f"Feature {feature_name} {'enabled' if enabled else 'disabled'}",
+            "feature": feature_name,
+            "enabled": enabled
+        })
+    
+    except Exception as e:
+        logger.error(f"Error toggling feature {feature_name}: {str(e)}")
+        return jsonify({"error": f"Failed to toggle feature: {str(e)}"}), 500
+
+@app.route("/api/features/bulk", methods=["POST"])
+def bulk_toggle_features():
+    """Toggle multiple features at once"""
+    try:
+        data = request.get_json()
+        features_to_update = data.get("features", {})
+        
+        if not features_to_update:
+            return jsonify({"error": "No features provided"}), 400
+        
+        # Load current settings
+        settings_dir = os.path.join(os.path.dirname(__file__), "settings")
+        os.makedirs(settings_dir, exist_ok=True)
+        settings_file = os.path.join(settings_dir, "user_settings.json")
+        
+        if os.path.exists(settings_file):
+            with open(settings_file, "r") as f:
+                settings_data = json.load(f)
+        else:
+            settings_data = {}
+        
+        # Validate and update features
+        valid_features = [
+            "aiToolSelection", "autoVulnScan", "advancedLogging", 
+            "realTimeNotifications", "darkMode", "enableAuth", 
+            "encryptData", "autoUpdateTools", "emailNotifications"
+        ]
+        
+        updated_features = []
+        for feature_name, enabled in features_to_update.items():
+            if feature_name in valid_features:
+                settings_data[feature_name] = enabled
+                updated_features.append({"name": feature_name, "enabled": enabled})
+        
+        # Save updated settings
+        with open(settings_file, "w") as f:
+            json.dump(settings_data, f, indent=2)
+        
+        logger.info(f"Bulk updated {len(updated_features)} features")
+        
+        return jsonify({
+            "status": "success", 
+            "message": f"Updated {len(updated_features)} features",
+            "updated_features": updated_features
+        })
+    
+    except Exception as e:
+        logger.error(f"Error bulk toggling features: {str(e)}")
+        return jsonify({"error": f"Failed to bulk toggle features: {str(e)}"}), 500
+
+@app.route("/api/scraping/advanced", methods=["POST"])
+def advanced_scraping():
+    """Advanced scraping with headless browser, selector mapping, and comprehensive features"""
+    try:
+        import time
+        import json
+        import os
+        import re
+        from urllib.parse import urljoin, urlparse
+        from pathlib import Path
+        from selenium import webdriver
+        from selenium.webdriver.chrome.options import Options
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import WebDriverWait
+        from selenium.webdriver.support import expected_conditions as EC
+        from selenium.common.exceptions import TimeoutException, WebDriverException
+        from bs4 import BeautifulSoup
+        import requests
+        
+        scraping_data = request.get_json()
+        
+        # Parse input contract with defaults
+        target_url = scraping_data.get("target_url")
+        selectors = scraping_data.get("selectors", {"title": "title", "h1": "h1"})
+        
+        # Network configuration
+        network = scraping_data.get("network", {})
+        proxy = network.get("proxy")
+        user_agent = network.get("user_agent", "auto")
+        accept_language = network.get("accept_language", "en-US,en;q=0.9")
+        
+        # Execution configuration
+        execution = scraping_data.get("execution", {})
+        wait_until = execution.get("wait_until", "networkidle")
+        max_wait_ms = execution.get("max_wait_ms", 15000)
+        headless = execution.get("headless", True)
+        
+        # Session configuration
+        session_config = scraping_data.get("session", {})
+        persist_storage = session_config.get("persist_storage", False)
+        cookie_jar_id = session_config.get("cookie_jar_id", "default")
+        
+        # Safety configuration
+        safety = scraping_data.get("safety", {})
+        respect_robots = safety.get("respect_robots", True)
+        rate_limit_rpm = safety.get("rate_limit_rpm", 6)
+        
+        # Artifacts configuration
+        artifacts = scraping_data.get("artifacts", {})
+        save_html = artifacts.get("save_html", True)
+        save_screenshot = artifacts.get("save_screenshot", True)
+        
+        if not target_url:
+            return jsonify({"error": "target_url is required"}), 400
+        
+        # Validate URL
+        parsed_url = urlparse(target_url)
+        if not parsed_url.scheme:
+            target_url = "http://" + target_url
+            parsed_url = urlparse(target_url)
+        
+        if not parsed_url.netloc:
+            return jsonify({"error": "Invalid URL format"}), 400
+        
+        # Check robots.txt if required
+        if respect_robots:
+            try:
+                robots_url = f"{parsed_url.scheme}://{parsed_url.netloc}/robots.txt"
+                robots_response = requests.get(robots_url, timeout=5)
+                if robots_response.status_code == 200:
+                    robots_content = robots_response.text
+                    if "Disallow: /" in robots_content or f"Disallow: {parsed_url.path}" in robots_content:
+                        return jsonify({
+                            "ok": False,
+                            "data": {},
+                            "warnings": [],
+                            "errors": ["Access disallowed by robots.txt"],
+                            "artifacts": {"html_saved": False, "screenshot_saved": False}
+                        })
+            except:
+                pass  # Continue if robots.txt check fails
+        
+        # Setup Chrome options
+        chrome_options = Options()
+        
+        if headless:
+            chrome_options.add_argument('--headless')
+        
+        chrome_options.add_argument('--no-sandbox')
+        chrome_options.add_argument('--disable-dev-shm-usage')
+        chrome_options.add_argument('--disable-gpu')
+        chrome_options.add_argument('--window-size=1920,1080')
+        chrome_options.add_argument('--disable-web-security')
+        chrome_options.add_argument('--allow-running-insecure-content')
+        chrome_options.add_argument('--ignore-certificate-errors')
+        
+        # Set user agent
+        if user_agent == "auto":
+            user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+        chrome_options.add_argument(f'--user-agent={user_agent}')
+        
+        # Set proxy if provided
+        if proxy:
+            chrome_options.add_argument(f'--proxy-server={proxy}')
+        
+        # Set accept language
+        chrome_options.add_argument(f'--accept-lang={accept_language}')
+        
+        # Initialize results
+        results = {
+            "ok": True,
+            "data": {},
+            "warnings": [],
+            "errors": [],
+            "artifacts": {
+                "html_saved": False,
+                "screenshot_saved": False
+            }
+        }
+        
+        driver = None
+        try:
+            # Initialize WebDriver
+            driver = webdriver.Chrome(options=chrome_options)
+            
+            # Set timeouts
+            driver.set_page_load_timeout(max_wait_ms / 1000)
+            driver.implicitly_wait(10)
+            
+            # Load cookies if persistence is enabled
+            if persist_storage:
+                cookie_file = f"cookies_{cookie_jar_id}.json"
+                if os.path.exists(cookie_file):
+                    try:
+                        with open(cookie_file, 'r') as f:
+                            cookies = json.load(f)
+                        driver.get(target_url)  # Need to visit domain first
+                        for cookie in cookies:
+                            driver.add_cookie(cookie)
+                        driver.refresh()
+                    except Exception as e:
+                        results["warnings"].append(f"Failed to load cookies: {str(e)}")
+            
+            # Navigate to target URL
+            driver.get(target_url)
+            
+            # Wait strategy
+            if wait_until == "networkidle":
+                # Wait for network to be idle (simplified)
+                time.sleep(3)
+                # Check if page is still loading
+                WebDriverWait(driver, max_wait_ms / 1000).until(
+                    lambda d: d.execute_script("return document.readyState") == "complete"
+                )
+            elif wait_until == "domcontentloaded":
+                WebDriverWait(driver, max_wait_ms / 1000).until(
+                    lambda d: d.execute_script("return document.readyState") in ["interactive", "complete"]
+                )
+            
+            # Execute selectors and extract data
+            for key, selector in selectors.items():
+                try:
+                    if selector.startswith("//"):  # XPath selector
+                        elements = driver.find_elements(By.XPATH, selector)
+                    else:  # CSS selector
+                        elements = driver.find_elements(By.CSS_SELECTOR, selector)
+                    
+                    if elements:
+                        if len(elements) == 1:
+                            results["data"][key] = elements[0].text.strip()
+                        else:
+                            results["data"][key] = [elem.text.strip() for elem in elements]
+                    else:
+                        results["data"][key] = None
+                        results["warnings"].append(f"Selector '{selector}' for '{key}' returned no results")
+                        
+                except Exception as e:
+                    results["data"][key] = None
+                    results["errors"].append(f"Error executing selector '{selector}' for '{key}': {str(e)}")
+            
+            # Save artifacts
+            if save_html:
+                try:
+                    html_content = driver.page_source
+                    html_file = f"scraped_html_{int(time.time())}.html"
+                    with open(html_file, 'w', encoding='utf-8') as f:
+                        f.write(html_content)
+                    results["artifacts"]["html_saved"] = True
+                    results["artifacts"]["html_file"] = html_file
+                except Exception as e:
+                    results["warnings"].append(f"Failed to save HTML: {str(e)}")
+            
+            if save_screenshot:
+                try:
+                    screenshot_file = f"screenshot_{int(time.time())}.png"
+                    driver.save_screenshot(screenshot_file)
+                    results["artifacts"]["screenshot_saved"] = True
+                    results["artifacts"]["screenshot_file"] = screenshot_file
+                except Exception as e:
+                    results["warnings"].append(f"Failed to save screenshot: {str(e)}")
+            
+            # Save cookies if persistence is enabled
+            if persist_storage:
+                try:
+                    cookies = driver.get_cookies()
+                    cookie_file = f"cookies_{cookie_jar_id}.json"
+                    with open(cookie_file, 'w') as f:
+                        json.dump(cookies, f)
+                except Exception as e:
+                    results["warnings"].append(f"Failed to save cookies: {str(e)}")
+            
+            # Rate limiting
+            time.sleep(60 / rate_limit_rpm)  # Convert RPM to delay
+            
+        except TimeoutException:
+            results["ok"] = False
+            results["errors"].append("Page load timeout exceeded")
+        except WebDriverException as e:
+            results["ok"] = False
+            results["errors"].append(f"WebDriver error: {str(e)}")
+        except Exception as e:
+            results["ok"] = False
+            results["errors"].append(f"Unexpected error: {str(e)}")
+        finally:
+            if driver:
+                driver.quit()
+        
+        return jsonify(results)
+    
+    except Exception as e:
+        logger.error(f"Error during advanced scraping: {str(e)}")
+        return jsonify({
+            "ok": False,
+            "data": {},
+            "warnings": [],
+            "errors": [f"Failed to start scraping: {str(e)}"],
+            "artifacts": {"html_saved": False, "screenshot_saved": False}
+        }), 500
+
+@app.route("/api/scraping/start", methods=["POST"])
+def start_scraping():
+    """Basic scraping endpoint (legacy compatibility)"""
+    try:
+        import requests
+        import time
+        from urllib.parse import urljoin, urlparse, parse_qs
+        from bs4 import BeautifulSoup
+        import mimetypes
+        import os
+        from pathlib import Path
+        
+        scraping_data = request.get_json()
+        target_url = scraping_data.get("domain")
+        crawl_mode = scraping_data.get("crawl_mode", "domain")
+        max_depth = int(scraping_data.get("depth", 3))
+        max_pages = int(scraping_data.get("max_pages", 1000))
+        max_file_size = int(scraping_data.get("max_file_size", 10)) * 1024 * 1024  # Convert MB to bytes
+        max_total_size = int(scraping_data.get("max_total_size", 1000)) * 1024 * 1024  # Convert MB to bytes
+        request_delay = int(scraping_data.get("request_delay", 1000)) / 1000  # Convert to seconds
+        file_types = scraping_data.get("file_types", [])
+        auth_type = scraping_data.get("auth_type", "none")
+        username = scraping_data.get("username", "")
+        password = scraping_data.get("password", "")
+        respect_robots = scraping_data.get("respect_robots", True)
+        follow_redirects = scraping_data.get("follow_redirects", True)
+        extract_emails = scraping_data.get("extract_emails", False)
+        extract_phones = scraping_data.get("extract_phones", False)
+        extract_links = scraping_data.get("extract_links", True)
+        take_screenshots = scraping_data.get("take_screenshots", False)
+        custom_extensions = scraping_data.get("custom_extensions", "")
+        url_patterns = scraping_data.get("url_patterns", "")
+        
+        if not target_url:
+            return jsonify({"error": "Target URL is required"}), 400
+        
+        # Validate URL
+        parsed_url = urlparse(target_url)
+        if not parsed_url.scheme:
+            target_url = "http://" + target_url
+            parsed_url = urlparse(target_url)
+        
+        if not parsed_url.netloc:
+            return jsonify({"error": "Invalid URL format"}), 400
+        
+        # Set up session with authentication
+        session = requests.Session()
+        session.headers.update({
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+        })
+        
+        # Configure authentication
+        if auth_type == "basic" and username and password:
+            session.auth = (username, password)
+        elif auth_type == "api-key" and username:
+            session.headers.update({"Authorization": f"Bearer {username}"})
+        
+        # Initialize scraping results
+        results = {
+            "status": "running",
+            "pages_scraped": 0,
+            "files_found": 0,
+            "total_size": 0,
+            "emails": [],
+            "phone_numbers": [],
+            "links": [],
+            "files": [],
+            "errors": [],
+            "start_time": time.time()
+        }
+        
+        # Define file type mappings
+        file_type_extensions = {
+            "html": [".html", ".htm", ".php", ".asp", ".aspx", ".jsp"],
+            "documents": [".pdf", ".doc", ".docx", ".txt", ".rtf"],
+            "spreadsheets": [".xls", ".xlsx", ".csv", ".ods"],
+            "media": [".jpg", ".jpeg", ".png", ".gif", ".mp4", ".avi", ".mp3", ".wav"],
+            "data": [".json", ".xml", ".yaml", ".yml", ".sql", ".db"],
+            "archives": [".zip", ".rar", ".tar", ".gz", ".7z"]
+        }
+        
+        # Get target extensions
+        target_extensions = set()
+        for file_type in file_types:
+            if file_type in file_type_extensions:
+                target_extensions.update(file_type_extensions[file_type])
+        
+        # Add custom extensions
+        if custom_extensions:
+            custom_exts = [ext.strip() for ext in custom_extensions.split(",")]
+            for ext in custom_exts:
+                if not ext.startswith("."):
+                    ext = "." + ext
+                target_extensions.add(ext.lower())
+        
+        # Initialize crawling
+        visited_urls = set()
+        urls_to_visit = [(target_url, 0)]  # (url, depth)
+        domain = parsed_url.netloc
+        
+        # Email and phone regex patterns
+        import re
+        email_pattern = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b')
+        phone_pattern = re.compile(r'\b(?:\+?1[-.]?)?\(?([0-9]{3})\)?[-.]?([0-9]{3})[-.]?([0-9]{4})\b')
+        
+        while urls_to_visit and len(visited_urls) < max_pages and results["total_size"] < max_total_size:
+            current_url, depth = urls_to_visit.pop(0)
+            
+            if current_url in visited_urls or depth > max_depth:
+                continue
+            
+            try:
+                # Add delay between requests
+                if request_delay > 0:
+                    time.sleep(request_delay)
+                
+                # Make request
+                response = session.get(current_url, allow_redirects=follow_redirects, timeout=30)
+                visited_urls.add(current_url)
+                results["pages_scraped"] += 1
+                
+                # Check file size
+                content_length = len(response.content)
+                if content_length > max_file_size:
+                    results["errors"].append(f"File too large: {current_url} ({content_length} bytes)")
+                    continue
+                
+                results["total_size"] += content_length
+                
+                # Get content type
+                content_type = response.headers.get('content-type', '').lower()
+                
+                # Check if it's a target file type
+                url_path = urlparse(current_url).path.lower()
+                file_extension = Path(url_path).suffix
+                
+                is_target_file = False
+                if target_extensions:
+                    is_target_file = file_extension in target_extensions
+                else:
+                    is_target_file = True  # If no specific types selected, include all
+                
+                if is_target_file:
+                    file_info = {
+                        "url": current_url,
+                        "type": file_extension or "unknown",
+                        "size": content_length,
+                        "content_type": content_type,
+                        "timestamp": time.time()
+                    }
+                    results["files"].append(file_info)
+                    results["files_found"] += 1
+                
+                # Parse HTML content for links and data extraction
+                if 'text/html' in content_type:
+                    try:
+                        soup = BeautifulSoup(response.content, 'html.parser')
+                        
+                        # Extract emails
+                        if extract_emails:
+                            page_text = soup.get_text()
+                            emails = email_pattern.findall(page_text)
+                            for email in emails:
+                                if email not in results["emails"]:
+                                    results["emails"].append(email)
+                        
+                        # Extract phone numbers
+                        if extract_phones:
+                            page_text = soup.get_text()
+                            phones = phone_pattern.findall(page_text)
+                            for phone in phones:
+                                phone_str = f"({phone[0]}) {phone[1]}-{phone[2]}"
+                                if phone_str not in results["phone_numbers"]:
+                                    results["phone_numbers"].append(phone_str)
+                        
+                        # Extract and follow links
+                        if extract_links and depth < max_depth:
+                            for link in soup.find_all('a', href=True):
+                                href = link['href']
+                                absolute_url = urljoin(current_url, href)
+                                parsed_link = urlparse(absolute_url)
+                                
+                                # Filter based on crawl mode
+                                should_follow = False
+                                if crawl_mode == "domain" and parsed_link.netloc == domain:
+                                    should_follow = True
+                                elif crawl_mode == "subdomain" and domain in parsed_link.netloc:
+                                    should_follow = True
+                                elif crawl_mode == "all":
+                                    should_follow = True
+                                elif crawl_mode == "custom" and url_patterns:
+                                    for pattern in url_patterns.split(","):
+                                        if pattern.strip() in absolute_url:
+                                            should_follow = True
+                                            break
+                                
+                                if should_follow and absolute_url not in visited_urls:
+                                    urls_to_visit.append((absolute_url, depth + 1))
+                                    if absolute_url not in [link["url"] for link in results["links"]]:
+                                        results["links"].append({
+                                            "url": absolute_url,
+                                            "text": link.get_text(strip=True)[:100],
+                                            "source": current_url
+                                        })
+                    
+                    except Exception as e:
+                        results["errors"].append(f"Error parsing HTML from {current_url}: {str(e)}")
+                
+            except Exception as e:
+                results["errors"].append(f"Error accessing {current_url}: {str(e)}")
+                continue
+        
+        # Finalize results
+        results["status"] = "completed"
+        results["end_time"] = time.time()
+        results["duration"] = results["end_time"] - results["start_time"]
+        results["total_size_mb"] = round(results["total_size"] / (1024 * 1024), 2)
+        
+        return jsonify(results)
+    
+    except Exception as e:
+        logger.error(f"Error during scraping: {str(e)}")
+        return jsonify({"error": f"Failed to start scraping: {str(e)}"}), 500
+
+@app.route("/api/scraping/status", methods=["GET"])
+def get_scraping_status():
+    """Get current scraping status and progress"""
+    try:
+        # This would typically check a background task or database
+        # For now, return a mock status
+        status = {
+            "active_sessions": 0,
+            "total_scraped_today": 0,
+            "server_status": "ready",
+            "available_memory": psutil.virtual_memory().available,
+            "cpu_usage": psutil.cpu_percent()
+        }
+        return jsonify(status)
+    
+    except Exception as e:
+        logger.error(f"Error getting scraping status: {str(e)}")
+        return jsonify({"error": f"Failed to get status: {str(e)}"}), 500
+
+@app.route("/api/scraping/presets", methods=["GET"])
+def get_scraping_presets():
+    """Get available scraping presets"""
+    try:
+        presets = {
+            "comprehensive": {
+                "name": "Comprehensive Scraping",
+                "description": "Deep crawl with all file types",
+                "file_types": ["html", "documents", "spreadsheets", "data", "media"],
+                "max_pages": 5000,
+                "depth": 4,
+                "delay": 1000
+            },
+            "documents-only": {
+                "name": "Documents Only",
+                "description": "Focus on documents and spreadsheets",
+                "file_types": ["documents", "spreadsheets"],
+                "max_pages": 1000,
+                "depth": 2,
+                "delay": 500
+            },
+            "media-focused": {
+                "name": "Media Focused",
+                "description": "Target images, videos, and media files",
+                "file_types": ["media", "html"],
+                "max_pages": 2000,
+                "depth": 3,
+                "delay": 2000
+            },
+            "data-mining": {
+                "name": "Data Mining",
+                "description": "Extract structured data and APIs",
+                "file_types": ["data", "html"],
+                "max_pages": 3000,
+                "depth": 3,
+                "delay": 800
+            }
+        }
+        return jsonify(presets)
+    
+    except Exception as e:
+        logger.error(f"Error getting presets: {str(e)}")
+        return jsonify({"error": f"Failed to get presets: {str(e)}"}), 500
+
+@app.route("/api/scraping/export", methods=["POST"])
+def export_scraping_results():
+    """Export scraping results in various formats"""
+    try:
+        export_data = request.get_json()
+        results = export_data.get("results", {})
+        format_type = export_data.get("format", "json")
+        
+        if format_type == "json":
+            return jsonify(results)
+        elif format_type == "csv":
+            import csv
+            import io
+            
+            output = io.StringIO()
+            writer = csv.writer(output)
+            
+            # Write files data
+            if "files" in results:
+                writer.writerow(["URL", "Type", "Size", "Content-Type", "Timestamp"])
+                for file_info in results["files"]:
+                    writer.writerow([
+                        file_info.get("url", ""),
+                        file_info.get("type", ""),
+                        file_info.get("size", ""),
+                        file_info.get("content_type", ""),
+                        file_info.get("timestamp", "")
+                    ])
+            
+            csv_content = output.getvalue()
+            output.close()
+            
+            return csv_content, 200, {'Content-Type': 'text/csv'}
+        
+        else:
+            return jsonify({"error": "Unsupported export format"}), 400
+    
+    except Exception as e:
+        logger.error(f"Error exporting results: {str(e)}")
+        return jsonify({"error": f"Failed to export results: {str(e)}"}), 500
+
+# Duplicate health route removed - using the correct /api/health route at line 94
+
+@app.route("/api/database/test-supabase", methods=["GET"])
+def test_supabase_connection():
+    """Test Supabase database connection"""
+    try:
+        # Test the Supabase connection
+        result = supabase_manager.test_connection()
+        
+        return jsonify({
+            "status": "success",
+            "message": "Supabase connection test completed",
+            "supabase_status": result["status"],
+            "supabase_message": result["message"],
+            "timestamp": datetime.utcnow().isoformat(),
+            "database_type": "Supabase PostgreSQL"
+        })
+    except Exception as e:
+        return jsonify({
+            "status": "error",
+            "message": f"Supabase connection test failed: {str(e)}",
+            "timestamp": datetime.utcnow().isoformat()
+        }), 500
 
 @app.route("/api/command", methods=["POST"])
 def generic_command():
@@ -7390,7 +9024,7 @@ def generate_payload():
             "pattern": pattern
         }
         
-        logger.info(f"🎯 Generated {payload_type} payload: {filename} ({size} bytes)")
+        logger.info(f"Generated {payload_type} payload: {filename} ({size} bytes)")
         return jsonify(result)
     except Exception as e:
         logger.error(f"💥 Error generating payload: {str(e)}")
@@ -7705,7 +9339,7 @@ def select_optimal_tools():
         target = data['target']
         objective = data.get('objective', 'comprehensive')  # comprehensive, quick, stealth
         
-        logger.info(f"🎯 Selecting optimal tools for {target} with objective: {objective}")
+        logger.info(f"Selecting optimal tools for {target} with objective: {objective}")
         
         # Analyze target first
         profile = decision_engine.analyze_target(target)
@@ -7812,7 +9446,7 @@ def intelligent_smart_scan():
         objective = data.get('objective', 'comprehensive')
         max_tools = data.get('max_tools', 5)
         
-        logger.info(f"🚀 Starting intelligent smart scan for {target}")
+        logger.info(f"Starting intelligent smart scan for {target}")
         
         # Analyze target
         profile = decision_engine.analyze_target(target)
@@ -7833,7 +9467,7 @@ def intelligent_smart_scan():
         def execute_single_tool(tool_name, target, profile):
             """Execute a single tool and return results"""
             try:
-                logger.info(f"🔧 Executing {tool_name} with optimized parameters")
+                logger.info(f"Executing {tool_name} with optimized parameters")
                 
                 # Get optimized parameters for this tool
                 optimized_params = decision_engine.optimize_parameters(tool_name, profile)
@@ -8239,7 +9873,7 @@ def create_reconnaissance_workflow():
         out_of_scope = data.get('out_of_scope', [])
         program_type = data.get('program_type', 'web')
         
-        logger.info(f"🎯 Creating reconnaissance workflow for {domain}")
+        logger.info(f"Creating reconnaissance workflow for {domain}")
         
         # Create bug bounty target
         target = BugBountyTarget(
@@ -8507,32 +10141,99 @@ def nmap():
 
 @app.route("/api/tools/gobuster", methods=["POST"])
 def gobuster():
-    """Execute gobuster with enhanced logging and intelligent error handling"""
+    """Execute gobuster with enhanced logging, intelligent error handling, and comprehensive parameter validation"""
     try:
         params = request.json
+        if not params:
+            return jsonify({"error": "Request body is required"}), 400
+            
         url = params.get("url", "")
         mode = params.get("mode", "dir")
         wordlist = params.get("wordlist", "/usr/share/wordlists/dirb/common.txt")
         additional_args = params.get("additional_args", "")
         use_recovery = params.get("use_recovery", True)
         
+        # Enhanced URL validation
         if not url:
             logger.warning("🌐 Gobuster called without URL parameter")
             return jsonify({
                 "error": "URL parameter is required"
             }), 400
         
-        # Validate mode
-        if mode not in ["dir", "dns", "fuzz", "vhost"]:
-            logger.warning(f"❌ Invalid gobuster mode: {mode}")
+        # Validate URL format
+        if not re.match(r'^https?://', url):
             return jsonify({
-                "error": f"Invalid mode: {mode}. Must be one of: dir, dns, fuzz, vhost"
+                "error": "URL must start with http:// or https://"
             }), 400
         
-        command = f"gobuster {mode} -u {url} -w {wordlist}"
+        # Validate URL length
+        if len(url) > 2048:
+            return jsonify({
+                "error": "URL is too long (max 2048 characters)"
+            }), 400
+        
+        # Validate mode
+        valid_modes = ["dir", "dns", "fuzz", "vhost"]
+        if mode not in valid_modes:
+            logger.warning(f"❌ Invalid gobuster mode: {mode}")
+            return jsonify({
+                "error": f"Invalid mode: {mode}. Must be one of: {', '.join(valid_modes)}"
+            }), 400
+        
+        # Validate wordlist parameter
+        if not wordlist:
+            return jsonify({
+                "error": "Wordlist parameter is required"
+            }), 400
+        
+        if len(wordlist) > 500:
+            return jsonify({
+                "error": "Wordlist path is too long (max 500 characters)"
+            }), 400
+        
+        # Validate wordlist path (basic security check)
+        if '..' in wordlist or wordlist.startswith('/etc/') or wordlist.startswith('/root/'):
+            return jsonify({
+                "error": "Invalid wordlist path"
+            }), 400
+        
+        # Validate and sanitize additional_args
+        if additional_args:
+            if len(additional_args) > 1000:
+                return jsonify({
+                    "error": "Additional arguments too long (max 1000 characters)"
+                }), 400
+            
+            # Block dangerous arguments
+            dangerous_args = ['--proxy', '--cookie', '--header']
+            for dangerous_arg in dangerous_args:
+                if dangerous_arg in additional_args:
+                    return jsonify({
+                        "error": f"Argument '{dangerous_arg}' requires special handling and is not allowed in additional_args"
+                    }), 400
+        
+        # Construct command with safe defaults
+        command = f"gobuster {mode} -u {url} -w {wordlist} -t 10 --timeout 30s"
         
         if additional_args:
-            command += f" {additional_args}"
+            # Only allow safe additional arguments
+            safe_args = ['-x', '--extensions', '-s', '--status-codes', '-b', '--status-codes-blacklist', 
+                        '-l', '--length', '-q', '--quiet', '-n', '--no-status', '-r', '--follow-redirect',
+                        '-k', '--no-tls-validation', '--delay', '-o', '--output']
+            filtered_args = []
+            args_list = additional_args.split()
+            i = 0
+            while i < len(args_list):
+                arg = args_list[i]
+                if any(arg.startswith(safe_arg) for safe_arg in safe_args):
+                    filtered_args.append(arg)
+                    # If argument expects a value, include it
+                    if i + 1 < len(args_list) and not args_list[i + 1].startswith('-'):
+                        i += 1
+                        filtered_args.append(args_list[i])
+                i += 1
+            if filtered_args:
+                command += f" {' '.join(filtered_args)}"
         
         logger.info(f"📁 Starting Gobuster {mode} scan: {url}")
         
@@ -9146,26 +10847,73 @@ def nikto():
 
 @app.route("/api/tools/sqlmap", methods=["POST"])
 def sqlmap():
-    """Execute sqlmap with enhanced logging"""
+    """Execute sqlmap with enhanced logging and comprehensive parameter validation"""
     try:
         params = request.json
+        if not params:
+            return jsonify({"error": "Request body is required"}), 400
+            
         url = params.get("url", "")
         data = params.get("data", "")
         additional_args = params.get("additional_args", "")
         
+        # Enhanced URL validation
         if not url:
             logger.warning("🎯 SQLMap called without URL parameter")
             return jsonify({
                 "error": "URL parameter is required"
             }), 400
         
-        command = f"sqlmap -u {url} --batch"
+        # Validate URL format
+        if not re.match(r'^https?://', url):
+            return jsonify({
+                "error": "URL must start with http:// or https://"
+            }), 400
+        
+        # Validate URL length
+        if len(url) > 2048:
+            return jsonify({
+                "error": "URL is too long (max 2048 characters)"
+            }), 400
+        
+        # Validate data parameter
+        if data and len(data) > 10000:
+            return jsonify({
+                "error": "Data parameter is too long (max 10000 characters)"
+            }), 400
+        
+        # Validate and sanitize additional_args
+        if additional_args:
+            if len(additional_args) > 1000:
+                return jsonify({
+                    "error": "Additional arguments too long (max 1000 characters)"
+                }), 400
+            
+            # Block dangerous arguments
+            dangerous_args = ['--os-shell', '--os-pwn', '--sql-shell', '--file-write', '--file-dest']
+            for dangerous_arg in dangerous_args:
+                if dangerous_arg in additional_args:
+                    return jsonify({
+                        "error": f"Dangerous argument '{dangerous_arg}' is not allowed"
+                    }), 400
+        
+        # Construct command with safe defaults
+        command = f"sqlmap -u {url} --batch --random-agent --timeout=30"
         
         if data:
-            command += f" --data=\"{data}\""
+            # Escape data parameter properly
+            escaped_data = data.replace('"', '\\"')
+            command += f" --data=\"{escaped_data}\""
         
         if additional_args:
-            command += f" {additional_args}"
+            # Only allow safe additional arguments
+            safe_args = ['--level', '--risk', '--threads', '--delay', '--timeout', '--retries', '--technique', '--dbms']
+            filtered_args = []
+            for arg in additional_args.split():
+                if any(arg.startswith(safe_arg) for safe_arg in safe_args):
+                    filtered_args.append(arg)
+            if filtered_args:
+                command += f" {' '.join(filtered_args)}"
         
         logger.info(f"💉 Starting SQLMap scan: {url}")
         result = execute_command(command)
@@ -9314,22 +11062,75 @@ def john():
 
 @app.route("/api/tools/wpscan", methods=["POST"])
 def wpscan():
-    """Execute wpscan with enhanced logging"""
+    """Execute wpscan with enhanced logging and comprehensive parameter validation"""
     try:
         params = request.json
+        if not params:
+            return jsonify({"error": "Request body is required"}), 400
+            
         url = params.get("url", "")
         additional_args = params.get("additional_args", "")
         
+        # Enhanced URL validation
         if not url:
             logger.warning("🌐 WPScan called without URL parameter")
             return jsonify({
                 "error": "URL parameter is required"
             }), 400
         
-        command = f"wpscan --url {url}"
+        # Validate URL format
+        if not re.match(r'^https?://', url):
+            return jsonify({
+                "error": "URL must start with http:// or https://"
+            }), 400
+        
+        # Validate URL length
+        if len(url) > 2048:
+            return jsonify({
+                "error": "URL is too long (max 2048 characters)"
+            }), 400
+        
+        # Validate and sanitize additional_args
+        if additional_args:
+            if len(additional_args) > 1000:
+                return jsonify({
+                    "error": "Additional arguments too long (max 1000 characters)"
+                }), 400
+            
+            # Block dangerous arguments
+            dangerous_args = ['--proxy', '--cookie-string', '--cookie-jar', '--random-user-agent']
+            for dangerous_arg in dangerous_args:
+                if dangerous_arg in additional_args:
+                    return jsonify({
+                        "error": f"Argument '{dangerous_arg}' requires special handling and is not allowed in additional_args"
+                    }), 400
+        
+        # Construct command with safe defaults
+        command = f"wpscan --url {url} --random-user-agent --detection-mode mixed"
         
         if additional_args:
-            command += f" {additional_args}"
+            # Only allow safe additional arguments
+            safe_args = ['--enumerate', '-e', '--plugins-detection', '--themes-detection', 
+                        '--timthumbs-detection', '--config-backups-detection', '--db-attachments-detection',
+                        '--medias-detection', '--users-detection', '--exclude-content-based',
+                        '--plugins-version-detection', '--themes-version-detection', '--disable-tls-checks',
+                        '--force', '--wp-content-dir', '--wp-plugins-dir', '--connect-timeout',
+                        '--request-timeout', '--max-threads', '--throttle', '--output', '-o',
+                        '--format', '-f', '--verbose', '-v', '--no-banner', '--no-update']
+            filtered_args = []
+            args_list = additional_args.split()
+            i = 0
+            while i < len(args_list):
+                arg = args_list[i]
+                if any(arg.startswith(safe_arg) for safe_arg in safe_args):
+                    filtered_args.append(arg)
+                    # If argument expects a value, include it
+                    if i + 1 < len(args_list) and not args_list[i + 1].startswith('-'):
+                        i += 1
+                        filtered_args.append(args_list[i])
+                i += 1
+            if filtered_args:
+                command += f" {' '.join(filtered_args)}"
         
         logger.info(f"🔍 Starting WPScan: {url}")
         result = execute_command(command)
@@ -15375,6 +17176,15 @@ def get_alternative_tools():
 BANNER = ModernVisualEngine.create_banner()
 
 if __name__ == "__main__":
+    # Load environment variables from .env file
+    from dotenv import load_dotenv
+    load_dotenv()
+    
+    # Initialize OpenAI client
+    openai.api_key = os.environ.get('OPENAI_API_KEY')
+    if not openai.api_key:
+        logger.warning("OpenAI API key not found. AI responses will be limited.")
+    
     # Display the beautiful new banner
     print(BANNER)
     

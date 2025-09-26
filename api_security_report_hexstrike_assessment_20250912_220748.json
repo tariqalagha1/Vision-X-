@@ -1,0 +1,58 @@
+{
+  "assessment_info": {
+    "target": "http://localhost:8888",
+    "session_id": "hexstrike_assessment_20250912_220748",
+    "timestamp": "2025-09-12T22:09:09.952837",
+    "total_findings": 2
+  },
+  "metrics": {
+    "total_requests": 36,
+    "successful_requests": 1,
+    "failed_requests": 35,
+    "rate_limits_hit": 0,
+    "avg_response_time": 2.056072566244337,
+    "vulnerabilities_found": 2
+  },
+  "findings": [
+    {
+      "id": "SEC-HEADERS-001",
+      "severity": "Medium",
+      "title": "Missing Security Headers",
+      "description": "Missing security headers: Strict-Transport-Security",
+      "endpoint": "/",
+      "method": "GET",
+      "cwe": "CWE-693",
+      "cvss_score": 4.3,
+      "evidence": "Headers missing: ['Strict-Transport-Security']",
+      "reproduction_steps": [
+        "1. Send GET request to application root",
+        "2. Check response headers for security headers"
+      ],
+      "remediation": "Add missing security headers to prevent various attacks",
+      "timestamp": "2025-09-12T22:07:50.992974"
+    },
+    {
+      "id": "RATE-LIMIT-002",
+      "severity": "Medium",
+      "title": "Missing Rate Limiting",
+      "description": "No rate limiting detected on /api/auth/login",
+      "endpoint": "/api/auth/login",
+      "method": "POST",
+      "cwe": "CWE-770",
+      "cvss_score": 5.3,
+      "evidence": "Sent 20 requests without rate limiting",
+      "reproduction_steps": [
+        "1. Send 20 rapid requests to /api/auth/login",
+        "2. Observe no rate limiting response (HTTP 429)"
+      ],
+      "remediation": "Implement rate limiting to prevent abuse",
+      "timestamp": "2025-09-12T22:09:01.792662"
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 2,
+    "low": 0
+  }
+}

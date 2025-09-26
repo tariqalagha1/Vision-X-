@@ -1,0 +1,114 @@
+[
+  {
+    "test": "Main Page",
+    "status": "\u2705 PASS",
+    "duration": "2060ms",
+    "details": "Status: 200",
+    "timestamp": "15:03:37"
+  },
+  {
+    "test": "Chat Interface",
+    "status": "\u2705 PASS",
+    "duration": "2053ms",
+    "details": "Status: 200",
+    "timestamp": "15:03:39"
+  },
+  {
+    "test": "Settings Page",
+    "status": "\u2705 PASS",
+    "duration": "2062ms",
+    "details": "Status: 200",
+    "timestamp": "15:03:41"
+  },
+  {
+    "test": "Security Testing",
+    "status": "\u274c FAIL",
+    "duration": "2026ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:03:43"
+  },
+  {
+    "test": "Vulnerability Scanner",
+    "status": "\u274c FAIL",
+    "duration": "2084ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:03:45"
+  },
+  {
+    "test": "Network Scanner",
+    "status": "\u274c FAIL",
+    "duration": "2063ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:03:48"
+  },
+  {
+    "test": "Health API",
+    "status": "\u274c FAIL",
+    "duration": "2050ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:03:50"
+  },
+  {
+    "test": "Chat API",
+    "status": "\u2705 PASS",
+    "duration": "2054ms",
+    "details": "Status: 200",
+    "timestamp": "15:03:52"
+  },
+  {
+    "test": "Tools List API",
+    "status": "\u274c FAIL",
+    "duration": "2035ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:03:54"
+  },
+  {
+    "test": "Scan Status API",
+    "status": "\u274c FAIL",
+    "duration": "2043ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:03:56"
+  },
+  {
+    "test": "Main CSS",
+    "status": "\u274c FAIL",
+    "duration": "2041ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:03:58"
+  },
+  {
+    "test": "Main JavaScript",
+    "status": "\u274c FAIL",
+    "duration": "2092ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:04:00"
+  },
+  {
+    "test": "Chat JavaScript",
+    "status": "\u274c FAIL",
+    "duration": "2066ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:04:02"
+  },
+  {
+    "test": "NMAP Tool",
+    "status": "\u2705 PASS",
+    "duration": "2226ms",
+    "details": "Status: 200",
+    "timestamp": "15:04:04"
+  },
+  {
+    "test": "WHOIS Tool",
+    "status": "\u274c FAIL",
+    "duration": "2041ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:04:06"
+  },
+  {
+    "test": "Ping Tool",
+    "status": "\u274c FAIL",
+    "duration": "2047ms",
+    "details": "Status: 404 (Expected: 200)",
+    "timestamp": "15:04:08"
+  }
+]

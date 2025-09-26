@@ -1,0 +1,46 @@
+{
+  "tables": {
+    "alter_columns": [
+      { "schema": "public", "table": "users", "name": "tenant_id", "set_not_null": true }
+    ],
+    "constraints": {
+      "add_unique": [
+        { "schema": "public", "table": "users", "name": "users_tenant_email_uniq", "columns": ["tenant_id", "email"] }
+      ],
+      "add_check": [
+        { "schema": "public", "table": "users", "name": "users_status_check", "expr": "status IN ('active','inactive')" }
+      ],
+      "add_fk": [
+        { "schema": "public", "table": "orders", "name": "orders_user_id_fk", "columns": ["user_id"], "ref_schema": "public", "ref_table": "users", "ref_columns": ["id"], "on_delete": "cascade", "on_update": "no action" }
+      ]
+    }
+  },
+  "indexes": {
+    "create": [
+      { "schema": "public", "table": "users", "name": "idx_users_email", "columns": ["email"], "unique": false, "method": "btree", "where": null }
+    ]
+  },
+  "rls": {
+    "enable": [
+      { "schema": "public", "table": "users", "force": false }
+    ],
+    "policies": {
+      "create": [
+        { "schema": "public", "table": "users", "name": "tenant_isolation", "cmd": "ALL", "using": "tenant_id = current_setting('app.tenant_id')::uuid", "with_check": null, "roles": null }
+      ]
+    }
+  },
+  "grants": {
+    "revoke": [
+      { "schema": "public", "table": "users", "privileges": ["INSERT", "UPDATE", "DELETE"], "from_roles": ["PUBLIC"] }
+    ],
+    "grant": [
+      { "schema": "public", "table": "users", "privileges": ["SELECT"], "to_roles": ["app_reader"] }
+    ]
+  },
+  "audit_columns": {
+    "ensure": [
+      { "schema": "public", "table": "users", "created_at": true, "updated_at": true, "deleted_at": true }
+    ]
+  }
+}

@@ -1,41 +1,78 @@
-# Chat Box AI MCP Agents v6.0 
-#
-# INSTALLATION COMMANDS:
-# python3 -m venv chat_box_env
-# source chat_box_env/bin/activate
-# python3 -m pip install -r requirements.txt
-# python3 chat_box_server.py
+# HexStrike AI Security Audit - Hardened Dependencies
+# Updated with pinned versions and security patches
+# Split into API and Worker requirements for better security isolation
 
 # ============================================================================
-# CORE FRAMEWORK DEPENDENCIES (ACTUALLY USED)
+# CORE API FRAMEWORK DEPENDENCIES (PINNED VERSIONS)
 # ============================================================================
-flask>=2.3.0,<4.0.0             # Web framework for API server (flask import)
-requests>=2.31.0,<3.0.0         # HTTP library (requests import)
-psutil>=5.9.0,<6.0.0            # System utilities (psutil import)
-fastmcp>=0.2.0,<1.0.0           # MCP framework (from mcp.server.fastmcp import FastMCP)
+flask==3.0.0                    # Web framework for API server
+flask-cors==4.0.0               # CORS support with strict origin controls
+flask-jwt-extended==4.6.0       # JWT authentication with 30min expiry
+flask-limiter==3.5.0            # Rate limiting (60 req/min)
+flask-sqlalchemy==3.1.1         # Database ORM
+flask-migrate==4.0.5            # Database migrations
+requests==2.31.0                # HTTP client library
+psutil==5.9.6                   # System utilities
+fastmcp==0.2.0                  # MCP framework
+cryptography==41.0.7            # Cryptographic operations
+gunicorn==21.2.0                # WSGI HTTP Server
 
 # ============================================================================
-# WEB SCRAPING & AUTOMATION (ACTUALLY USED)
+# DATABASE & CACHING
 # ============================================================================
-beautifulsoup4>=4.12.0,<5.0.0   # HTML parsing (from bs4 import BeautifulSoup)
-selenium>=4.15.0,<5.0.0         # Browser automation (selenium imports)
-webdriver-manager>=4.0.0,<5.0.0 # ChromeDriver management (referenced in code)
+psycopg2-binary==2.9.9          # PostgreSQL adapter
+supabase==2.18.1                # Supabase Python client
+redis==5.0.1                    # Redis client
+rq==1.15.1                      # Redis Queue for background jobs
+sqlalchemy==2.0.23              # SQL toolkit
+alembic==1.12.1                 # Database migration tool
 
 # ============================================================================
-# ASYNC & NETWORKING (ACTUALLY USED)
+# VALIDATION & SERIALIZATION
 # ============================================================================
-aiohttp>=3.8.0,<4.0.0           # Async HTTP (aiohttp import)
+pydantic==2.5.0                 # Data validation using Python type hints
+marshmallow==3.20.1             # Object serialization/deserialization
 
 # ============================================================================
-# PROXY & TESTING (ACTUALLY USED)
+# SECURITY & MONITORING
 # ============================================================================
-mitmproxy>=9.0.0,<11.0.0        # HTTP proxy (mitmproxy imports)
+opentelemetry-api==1.21.0       # Observability framework
+opentelemetry-sdk==1.21.0       # OpenTelemetry SDK
+opentelemetry-instrumentation-flask==0.42b0  # Flask instrumentation
+structlog==23.2.0               # Structured logging
+python-json-logger==2.0.7       # JSON log formatter
 
 # ============================================================================
-# BINARY ANALYSIS (CONDITIONALLY USED)
+# AI & MACHINE LEARNING
 # ============================================================================
-pwntools>=4.10.0,<5.0.0         # Binary exploitation (from pwn import *)
-angr>=9.2.0,<10.0.0             # Binary analysis (import angr)
+openai==1.54.4                  # OpenAI API client for AI responses
+
+# ============================================================================
+# ASYNC & NETWORKING (API ONLY)
+# ============================================================================
+aiohttp==3.9.1                  # Async HTTP client
+
+# ============================================================================
+# WEB SCRAPING & AUTOMATION (MOVED TO WORKER)
+# ============================================================================
+beautifulsoup4==4.12.2          # HTML parsing (lightweight for API)
+
+# ============================================================================
+# DEVELOPMENT & TESTING
+# ============================================================================
+pytest==7.4.3                   # Testing framework
+pytest-cov==4.1.0               # Coverage reporting
+pytest-asyncio==0.21.1          # Async testing support
+bandit==1.7.5                   # Security linting
+ruff==0.1.6                     # Fast Python linter
+black==23.11.0                  # Code formatter
+isort==5.12.0                   # Import sorting
+
+# ============================================================================
+# BINARY ANALYSIS (CONDITIONALLY USED - MOVED TO WORKER)
+# ============================================================================
+# These are moved to requirements-worker.txt for security isolation
+# pwntools, angr, selenium, mitmproxy will be in worker container only
 
 # ============================================================================
 # EXTERNAL SECURITY TOOLS (150+ Tools - Install separately)

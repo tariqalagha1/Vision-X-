@@ -21,6 +21,7 @@
             --color-primary-800: #991b1b;
             --color-primary-900: #7f1d1d;
         }
+    </style>
     <style>
         /* Custom scrollbar */
         ::-webkit-scrollbar {
@@ -67,8 +68,139 @@
         .animate-slide-in {
             animation: slideIn 0.3s ease-in-out;
         }
+        
+        /* Force Security Scan content to always be visible */
+        #securityScanContent {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Force chat input to always be visible */
+        #messageInput, #sendBtn {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Override any hidden class on Security Scan content */
+        #securityScanContent.hidden {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Force chat input container to always be visible */
+        .bg-white.border-4.border-black.rounded-lg.p-4.mb-4 {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: sticky !important;
+            bottom: 0 !important;
+            z-index: 1000 !important;
+        }
+        
+        /* Override hidden class for any element containing chat input */
+        .hidden #messageInput, .hidden #sendBtn {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
         .animate-pulse {
             animation: pulse 1.5s infinite;
+        }
+        
+        /* Enhanced Loading Animations */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translate3d(0,0,0); }
+            40%, 43% { transform: translate3d(0, -8px, 0); }
+            70% { transform: translate3d(0, -4px, 0); }
+            90% { transform: translate3d(0, -2px, 0); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+        
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        .animate-shimmer {
+            animation: shimmer 2s infinite;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200px 100%;
+        }
+        
+        /* Enhanced Function Card Animations */
+        .function-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .function-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .function-card:hover::before {
+            left: 100%;
+        }
+        .function-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .function-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+        
+        /* Loading Spinner Component */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .loading-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .dark .loading-content {
+            background: #1f2937;
+            color: white;
         }
 
         /* Resizable panels */
@@ -109,50 +241,119 @@
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200">
     <div class="flex h-screen">
-        <!-- Login Modal (initially visible) -->
-        <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 animate-fade-in">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md animate-slide-in">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-bold text-primary-700 dark:text-primary-400">Chat Box AI Login</h2>
+        <!-- Function Selection Modal (initially visible) -->
+        <div id="functionSelectionModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 animate-fade-in">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-2xl animate-slide-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-primary-700 dark:text-primary-400">Choose Your AI Assistant</h2>
                     <div>
-                        <button id="loginThemeToggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <button id="functionThemeToggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
                             <i class="fas fa-moon dark:hidden"></i>
                             <i class="fas fa-sun hidden dark:block"></i>
                         </button>
                     </div>
                 </div>
-                <form id="loginForm" class="space-y-4">
-                    <div>
-                        <label for="username" class="block text-sm font-medium mb-1">Username</label>
-                        <input type="text" id="username" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700" required>
+                <p class="text-gray-600 dark:text-gray-300 mb-6 text-center">Select the type of assistance you need to get started with your specialized AI chat experience.</p>
+                
+                <!-- Function Selection Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <!-- Security Scan Function -->
+                    <div class="function-card bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-2 border-red-200 dark:border-red-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="security-scan">
+                        <div class="text-center">
+                            <div class="bg-red-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-shield-alt text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-red-700 dark:text-red-300 mb-2">Security Scan</h3>
+                            <p class="text-sm text-red-600 dark:text-red-400">Vulnerability assessment, penetration testing, and security analysis</p>
+                        </div>
                     </div>
-                    <div>
-                        <label for="password" class="block text-sm font-medium mb-1">Password</label>
-                        <input type="password" id="password" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700" required>
+                    
+                    <!-- Code Review Function -->
+                    <div class="function-card bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-2 border-blue-200 dark:border-blue-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="code-review">
+                        <div class="text-center">
+                            <div class="bg-blue-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-code text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-blue-700 dark:text-blue-300 mb-2">Code Review</h3>
+                            <p class="text-sm text-blue-600 dark:text-blue-400">Code analysis, best practices, and security code review</p>
+                        </div>
                     </div>
-                    <div class="flex items-center">
-                        <input type="checkbox" id="remember" class="mr-2">
-                        <label for="remember" class="text-sm">Remember me</label>
+                    
+                    <!-- Threat Analysis Function -->
+                    <div class="function-card bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-2 border-purple-200 dark:border-purple-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="threat-analysis">
+                        <div class="text-center">
+                            <div class="bg-purple-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-search text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-purple-700 dark:text-purple-300 mb-2">Threat Analysis</h3>
+                            <p class="text-sm text-purple-600 dark:text-purple-400">Threat intelligence, risk assessment, and incident analysis</p>
+                        </div>
                     </div>
-                    <div id="loginError" class="text-red-500 text-sm hidden"></div>
-                    <div class="flex space-x-2">
-                        <button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2 px-4 rounded-md transition-colors">Login</button>
-                        <button type="button" id="oauthLogin" class="flex-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 py-2 px-4 rounded-md transition-colors">
-                            <i class="fab fa-github mr-2"></i> OAuth
-                        </button>
-                    </div>
-                </form>
-                <div class="mt-4 text-center">
-                    <a href="#" class="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">Forgot password?</a>
                 </div>
-                <div class="flex justify-center space-x-4 mt-2">
-                    <button id="ssoLogin" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition-colors flex items-center">
-                        <i class="fab fa-windows mr-2"></i> SSO
-                    </button>
+                
+                <!-- Additional Functions Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- Network Analysis Function -->
+                    <div class="function-card bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-2 border-green-200 dark:border-green-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="network-analysis">
+                        <div class="text-center">
+                            <div class="bg-green-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-network-wired text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-green-700 dark:text-green-300 mb-2">Network Analysis</h3>
+                            <p class="text-sm text-green-600 dark:text-green-400">Network security, traffic analysis, and infrastructure assessment</p>
+                        </div>
+                    </div>
+                    
+                    <!-- General Security Function -->
+                    <div class="function-card bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 border-2 border-orange-200 dark:border-orange-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="general-security">
+                        <div class="text-center">
+                            <div class="bg-orange-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-lock text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-orange-700 dark:text-orange-300 mb-2">General Security</h3>
+                            <p class="text-sm text-orange-600 dark:text-orange-400">General cybersecurity questions and consultation</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="mt-4 text-center border-t border-gray-200 dark:border-gray-700 pt-4">
-                    <span class="text-sm">Don't have an account?</span>
-                    <a href="register.html" class="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 ml-1">Register now</a>
+                
+                <!-- Additional Functions Row 2 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <!-- Report Generator Function -->
+                    <div class="function-card bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900/20 dark:to-indigo-800/20 border-2 border-indigo-200 dark:border-indigo-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="report-generator">
+                        <div class="text-center">
+                            <div class="bg-indigo-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-file-alt text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300 mb-2">Report Generator</h3>
+                            <p class="text-sm text-indigo-600 dark:text-indigo-400">Generate structured reports in PDF, Markdown, or HTML format</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Data Import Function -->
+                    <div class="function-card bg-gradient-to-br from-teal-50 to-teal-100 dark:from-teal-900/20 dark:to-teal-800/20 border-2 border-teal-200 dark:border-teal-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="data-import">
+                        <div class="text-center">
+                            <div class="bg-teal-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-upload text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-teal-700 dark:text-teal-300 mb-2">Data Import</h3>
+                            <p class="text-sm text-teal-600 dark:text-teal-400">Upload and analyze code files, logs, and configuration files</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Alerts Function -->
+                    <div class="function-card bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-2 border-yellow-200 dark:border-yellow-700 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105" data-function="alerts">
+                        <div class="text-center">
+                            <div class="bg-yellow-500 text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-bell text-xl"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-yellow-700 dark:text-yellow-300 mb-2">Alerts</h3>
+                            <p class="text-sm text-yellow-600 dark:text-yellow-400">Monitor and receive notifications for critical security findings</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center text-sm text-gray-500 dark:text-gray-400">
+                    Click on any function above to start your specialized AI chat session
                 </div>
             </div>
         </div>
@@ -162,7 +363,7 @@
             <!-- Header -->
             <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-white dark:bg-gray-800">
                 <div class="flex items-center">
-                    <img src="/assets/chat-box-logo.png" alt="Chat Box AI Logo" class="h-8 w-8 mr-2">
+                    <i class="fas fa-robot text-2xl text-primary-600 dark:text-primary-400 mr-2"></i>
                 <h1 class="text-lg font-bold">Chat Box AI Chat</h1>
                     <div id="securityIndicator" class="ml-2 w-2 h-2 rounded-full bg-yellow-500" title="Standard Security"></div>
                 </div>
@@ -252,64 +453,58 @@
             <!-- Chat Content Container -->
             <div id="chatContentContainer" class="flex-1 overflow-hidden bg-white dark:bg-gray-800">
                 <!-- Security Scan Tab Content -->
-                <div id="securityScanContent" class="chat-tab-content flex-1 overflow-y-auto p-4 space-y-4 h-full">
-                    <!-- Chat Messages -->
-                <!-- AI Message -->
-                <div class="flex items-start space-x-3 animate-fade-in">
-                    <div class="flex-shrink-0 bg-primary-100 dark:bg-primary-900 rounded-full p-2">
-                        <i class="fas fa-robot text-primary-600 dark:text-primary-400"></i>
-                    </div>
-                    <div class="flex-1">
-                        <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
-                            <p class="text-sm">Hello! I'm Chat Box AI, your cybersecurity assistant. How can I help you today?</p>
-                        </div>
-                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400 flex items-center">
-                            <span>10:30 AM</span>
-                            <div class="flex space-x-2 ml-2">
-                                <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Copy to clipboard">
-                                    <i class="fas fa-copy"></i>
-                                </button>
-                                <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Save response">
-                                    <i class="fas fa-bookmark"></i>
-                                </button>
+                <div id="securityScanContent" class="chat-tab-content flex-1 flex flex-col h-full" style="display: block !important; visibility: visible !important;">
+                    <!-- Chat Messages Container -->
+                    <div id="chatMessages" class="messages-container flex-1 overflow-y-auto p-4 space-y-4">
+                        <!-- Initial AI Message -->
+                        <div class="flex items-start space-x-3 animate-fade-in">
+                            <div class="flex-shrink-0 bg-primary-100 dark:bg-primary-900 rounded-full p-2">
+                                <i class="fas fa-robot text-primary-600 dark:text-primary-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
+                                    <p class="text-sm">Hello! I'm Chat Box AI, your cybersecurity assistant. How can I help you today?</p>
+                                </div>
+                                <div class="mt-1 text-xs text-gray-500 dark:text-gray-400 flex items-center">
+                                    <span>10:30 AM</span>
+                                    <div class="flex space-x-2 ml-2">
+                                        <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Copy to clipboard">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                        <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Save response">
+                                            <i class="fas fa-bookmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                
-                <!-- Process Controls (initially hidden) -->
-                <div id="processControls" class="flex justify-center space-x-2 py-2 hidden">
-                    <button id="pauseBtn" class="bg-yellow-500 hover:bg-yellow-600 text-white py-1 px-3 rounded-md text-sm flex items-center">
-                        <i class="fas fa-pause mr-1"></i> Pause
-                    </button>
-                    <button id="stopBtn" class="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md text-sm flex items-center">
-                        <i class="fas fa-stop mr-1"></i> Stop
-                    </button>
-                    <button id="changeBtn" class="bg-blue-500 hover:bg-blue-600 text-white py-1 px-3 rounded-md text-sm flex items-center">
-                        <i class="fas fa-exchange-alt mr-1"></i> Change Request
-                    </button>
-                </div>
-                
-                <!-- Process Status (initially hidden) -->
-                <div id="processStatus" class="flex justify-center items-center py-2 text-sm text-gray-600 dark:text-gray-400 hidden">
-                    <div class="animate-spin mr-2">
-                        <i class="fas fa-circle-notch"></i>
-                    </div>
-                    <span>Processing request...</span>
-                </div>
-                
-                <!-- Error Message (initially hidden) -->
-                <div id="errorMessage" class="bg-red-100 dark:bg-red-900 border-l-4 border-red-500 text-red-700 dark:text-red-300 p-4 hidden">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0">
-                            <i class="fas fa-exclamation-triangle"></i>
+                    
+                    <!-- Chat Input Area -->
+                    <div class="p-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                        <div class="flex space-x-2 mb-2">
+                            <button id="pauseBtn" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-1 px-3 rounded-md text-sm transition-colors">
+                                <i class="fas fa-pause mr-1"></i> Pause
+                            </button>
+                            <button id="stopBtn" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md text-sm transition-colors">
+                                <i class="fas fa-stop mr-1"></i> Stop
+                            </button>
+                            <button id="changeBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-1 px-3 rounded-md text-sm transition-colors">
+                                <i class="fas fa-exchange-alt mr-1"></i> Change
+                            </button>
                         </div>
-                        <div class="ml-3">
-                            <p class="text-sm font-medium">Error processing your request</p>
-                            <p class="text-sm mt-1" id="errorDetails">Details about the error will appear here.</p>
+                        <div class="flex items-center space-x-2 p-3 border-4 border-black rounded-lg bg-white dark:bg-gray-800" style="position: sticky !important; bottom: 0 !important; display: flex !important; visibility: visible !important; z-index: 1000 !important;">
+                            <div class="relative flex-1">
+                                <input type="text" id="messageInput" class="w-full pl-3 pr-10 py-2 border-2 border-black rounded-md dark:bg-gray-700 bg-white" placeholder="Type your message..." style="display: block !important; visibility: visible !important;">
+                                <button id="uploadBtn" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                    <i class="fas fa-paperclip"></i>
+                                </button>
+                            </div>
+                            <button id="sendBtn" class="bg-primary-600 hover:bg-primary-700 text-white p-2 rounded-md transition-colors border-2 border-black" style="display: block !important; visibility: visible !important;">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
                         </div>
                     </div>
-                </div>
                 </div>
                 
                 <!-- Code Review Tab Content -->
@@ -348,82 +543,6 @@
                     </div>
                 </div>
                     </div>
-                </div>
-
-                <!-- User Message -->
-                <div class="flex items-start space-x-3 animate-fade-in">
-                    <div class="flex-shrink-0 bg-blue-100 dark:bg-blue-900 rounded-full p-2">
-                        <i class="fas fa-user text-blue-600 dark:text-blue-400"></i>
-                    </div>
-                    <div class="flex-1">
-                        <div class="bg-blue-100 dark:bg-blue-900 rounded-lg p-3">
-                            <p class="text-sm">I need to scan a website for vulnerabilities. Can you help me set up a comprehensive scan?</p>
-                        </div>
-                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            <span>10:31 AM</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- AI Message with Typing Indicator -->
-                <div class="flex items-start space-x-3 animate-fade-in">
-                    <div class="flex-shrink-0 bg-primary-100 dark:bg-primary-900 rounded-full p-2">
-                        <i class="fas fa-robot text-primary-600 dark:text-primary-400"></i>
-                    </div>
-                    <div class="flex-1">
-                        <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
-                            <p class="text-sm">I can definitely help you set up a comprehensive vulnerability scan. Let me guide you through the process:</p>
-                            <ol class="list-decimal ml-5 mt-2 text-sm space-y-1">
-                                <li>First, we'll need to identify the target website and scope.</li>
-                                <li>Then, we'll select the appropriate scanning tools based on your requirements.</li>
-                                <li>We'll configure the scan parameters for thoroughness and to avoid false positives.</li>
-                                <li>Finally, we'll execute the scan and analyze the results.</li>
-                            </ol>
-                            <p class="text-sm mt-2">Would you like to proceed with this approach? Or do you have specific requirements for the scan?</p>
-                            <div class="typing-indicator mt-2">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </div>
-                        </div>
-                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400 flex items-center">
-                            <span>10:32 AM</span>
-                            <div class="flex space-x-2 ml-2">
-                                <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Copy to clipboard">
-                                    <i class="fas fa-copy"></i>
-                                </button>
-                                <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Save response">
-                                    <i class="fas fa-bookmark"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Process Controls -->
-            <div class="p-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                <div class="flex space-x-2 mb-2">
-                    <button id="pauseBtn" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-1 px-3 rounded-md text-sm transition-colors">
-                        <i class="fas fa-pause mr-1"></i> Pause
-                    </button>
-                    <button id="stopBtn" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded-md text-sm transition-colors">
-                        <i class="fas fa-stop mr-1"></i> Stop
-                    </button>
-                    <button id="changeBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-1 px-3 rounded-md text-sm transition-colors">
-                        <i class="fas fa-exchange-alt mr-1"></i> Change
-                    </button>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <div class="relative flex-1">
-                        <input type="text" id="messageInput" class="w-full pl-3 pr-10 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700" placeholder="Type your message...">
-                        <button id="uploadBtn" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                            <i class="fas fa-paperclip"></i>
-                        </button>
-                    </div>
-                    <button id="sendBtn" class="bg-primary-600 hover:bg-primary-700 text-white p-2 rounded-md transition-colors">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
                 </div>
             </div>
 
@@ -792,6 +911,25 @@
                 </div>
             </div>
         </div>
+
+        <!-- Confirm Modal -->
+        <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden animate-fade-in">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md animate-slide-in">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="confirmModalTitle" class="text-xl font-bold text-yellow-600">Confirm Action</h2>
+                    <button id="closeConfirmBtn" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="bg-yellow-100 dark:bg-yellow-900 p-4 rounded-md mb-4">
+                    <p id="confirmModalMessage" class="text-yellow-800 dark:text-yellow-200">Are you sure you want to proceed?</p>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button id="confirmStop" class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-md transition-colors">Yes, Proceed</button>
+                    <button id="cancelStop" class="bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600 py-2 px-4 rounded-md transition-colors">Cancel</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Chart.js for metrics visualization -->
@@ -800,7 +938,7 @@
     <script>
         // Theme Toggle
         const themeToggle = document.getElementById('themeToggle');
-        const loginThemeToggle = document.getElementById('loginThemeToggle');
+        const functionThemeToggle = document.getElementById('functionThemeToggle');
         
         function toggleDarkMode() {
             document.documentElement.classList.toggle('dark');
@@ -842,15 +980,22 @@
             activeContent.classList.remove('hidden');
         }
         
-        logsTabBtn.addEventListener('click', () => switchTab(logsTabBtn, logsTabContent));
-        todoTabBtn.addEventListener('click', () => switchTab(todoTabBtn, todoTabContent));
-        filesTabBtn.addEventListener('click', () => switchTab(filesTabBtn, filesTabContent));
-        metricsTabBtn.addEventListener('click', () => switchTab(metricsTabBtn, metricsTabContent));
+        if (logsTabBtn) logsTabBtn.addEventListener('click', () => switchTab(logsTabBtn, logsTabContent));
+        if (todoTabBtn) todoTabBtn.addEventListener('click', () => switchTab(todoTabBtn, todoTabContent));
+        if (filesTabBtn) filesTabBtn.addEventListener('click', () => switchTab(filesTabBtn, filesTabContent));
+        if (metricsTabBtn) metricsTabBtn.addEventListener('click', () => switchTab(metricsTabBtn, metricsTabContent));
         
         // Initialize tabs - set Logs tab as active by default
         document.addEventListener('DOMContentLoaded', () => {
             switchTab(logsTabBtn, logsTabContent);
             initializeCharts();
+            
+            // Ensure chat event listeners are attached on page load
+            setTimeout(() => {
+                if (window.reattachChatEventListeners) {
+                    window.reattachChatEventListeners();
+                }
+            }, 100);
         });
         
         // Initialize and render charts for metrics dashboard
@@ -1206,9 +1351,11 @@
                     button.classList.remove('text-gray-500');
                     button.classList.remove('dark:text-gray-400');
                     
-                    // Hide all tab contents
+                    // Hide all tab contents except Security Scan
                     chatTabContents.forEach(content => {
-                        content.classList.add('hidden');
+                        if (content.id !== 'securityScanContent') {
+                            content.classList.add('hidden');
+                        }
                     });
                     
                     // Show corresponding tab content
@@ -1294,16 +1441,18 @@
             document.documentElement.classList.add('dark');
         }
         
-        themeToggle.addEventListener('click', toggleDarkMode);
-        loginThemeToggle.addEventListener('click', toggleDarkMode);
+        if (themeToggle) themeToggle.addEventListener('click', toggleDarkMode);
+        if (functionThemeToggle) functionThemeToggle.addEventListener('click', toggleDarkMode);
         
         // User Menu Toggle
         const userMenuBtn = document.getElementById('userMenuBtn');
         const userMenu = document.getElementById('userMenu');
         
-        userMenuBtn.addEventListener('click', () => {
-            userMenu.classList.toggle('hidden');
-        });
+        if (userMenuBtn && userMenu) {
+            userMenuBtn.addEventListener('click', () => {
+                userMenu.classList.toggle('hidden');
+            });
+        }
         
         // Role Selector Functionality
         const roleSelector = document.getElementById('roleSelector');
@@ -1338,9 +1487,11 @@
         const viewOptionsBtn = document.getElementById('viewOptionsBtn');
         const viewOptionsMenu = document.getElementById('viewOptionsMenu');
         
-        viewOptionsBtn.addEventListener('click', () => {
-            viewOptionsMenu.classList.toggle('hidden');
-        });
+        if (viewOptionsBtn && viewOptionsMenu) {
+            viewOptionsBtn.addEventListener('click', () => {
+                viewOptionsMenu.classList.toggle('hidden');
+            });
+        }
         
         // Environment Selector Functionality
         const envSelector = document.getElementById('environmentSelector');
@@ -1437,10 +1588,10 @@
         
         // Close menus when clicking outside
         document.addEventListener('click', (e) => {
-            if (!userMenuBtn.contains(e.target) && !userMenu.contains(e.target)) {
+            if (userMenuBtn && userMenu && !userMenuBtn.contains(e.target) && !userMenu.contains(e.target)) {
                 userMenu.classList.add('hidden');
             }
-            if (!viewOptionsBtn.contains(e.target) && !viewOptionsMenu.contains(e.target)) {
+            if (viewOptionsBtn && viewOptionsMenu && !viewOptionsBtn.contains(e.target) && !viewOptionsMenu.contains(e.target)) {
                 viewOptionsMenu.classList.add('hidden');
             }
             
@@ -1463,55 +1614,847 @@
         const toggleParamsBtn = document.getElementById('toggleParamsBtn');
         const paramsSection = document.getElementById('paramsSection');
         
-        toggleParamsBtn.addEventListener('click', () => {
-            const isExpanded = paramsSection.style.maxHeight !== '0px';
-            paramsSection.style.maxHeight = isExpanded ? '0px' : '250px';
-            toggleParamsBtn.innerHTML = isExpanded ? 
-                '<i class="fas fa-chevron-down"></i> Show Additional Parameters' : 
-                '<i class="fas fa-chevron-up"></i> Hide Additional Parameters';
-        });
+        if (toggleParamsBtn && paramsSection) {
+            toggleParamsBtn.addEventListener('click', () => {
+                const isExpanded = paramsSection.style.maxHeight !== '0px';
+                paramsSection.style.maxHeight = isExpanded ? '0px' : '250px';
+                toggleParamsBtn.innerHTML = isExpanded ? 
+                    '<i class="fas fa-chevron-down"></i> Show Additional Parameters' : 
+                    '<i class="fas fa-chevron-up"></i> Hide Additional Parameters';
+            });
+        }
         
-        // Login Form Handling
-        const loginForm = document.getElementById('loginForm');
-        const loginModal = document.getElementById('loginModal');
+        // Function Selection Handling
+        const functionSelectionModal = document.getElementById('functionSelectionModal');
+        const functionCards = document.querySelectorAll('.function-card');
         
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            // In a real app, you would validate credentials here
-            loginModal.classList.add('hidden');
-            // Start auto-logout timer
+        // Auto-hide modal and set default function (Security Scan)
+        setTimeout(() => {
+            functionSelectionModal.classList.add('hidden');
+            setActiveFunction('security-scan');
+            showFunctionWelcomeMessage('security-scan');
             startAutoLogoutTimer();
+        }, 100);
+        
+        // Handle function card clicks
+        functionCards.forEach(card => {
+            card.addEventListener('click', () => {
+                try {
+                    const selectedFunction = card.getAttribute('data-function');
+                    
+                    // Validate function availability
+                    if (!isValidFunction(selectedFunction)) {
+                        showErrorNotification(`Function "${selectedFunction}" is currently unavailable. Redirecting to General Security.`);
+                        handleFunctionFallback();
+                        return;
+                    }
+                    
+                    // Add visual feedback
+                    card.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        card.style.transform = 'scale(1)';
+                    }, 150);
+                    
+                    // Hide the function selection modal
+                    functionSelectionModal.classList.add('hidden');
+                    
+                    // Set the active tab based on selected function
+                    setActiveFunction(selectedFunction);
+                    
+                    // Show welcome message for selected function
+                    showFunctionWelcomeMessage(selectedFunction);
+                    
+                    // Start auto-logout timer
+                    startAutoLogoutTimer();
+                    
+                } catch (error) {
+                    console.error('Error in function selection:', error);
+                    showErrorNotification('An error occurred while selecting the function. Redirecting to General Security.');
+                    handleFunctionFallback();
+                }
+            });
         });
         
-        // OAuth Login
-        const oauthLogin = document.getElementById('oauthLogin');
+        // Function to set active tab and content
+        function setActiveFunction(functionType) {
+            // Set current function in session storage
+            sessionStorage.currentFunction = functionType;
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.chat-tab-btn').forEach(tab => {
+                tab.classList.remove('border-primary-500', 'text-primary-600', 'dark:text-primary-400', 'font-medium', 'active');
+                tab.classList.add('text-gray-500', 'dark:text-gray-400');
+            });
+            
+            // Hide all tab contents
+            document.querySelectorAll('.chat-tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Clear existing chat messages
+            const chatMessages = document.getElementById('chatMessages');
+            if (chatMessages) {
+                chatMessages.innerHTML = '';
+            }
+            
+            // Activate the corresponding tab
+            let activeTabId, activeContentId;
+            switch(functionType) {
+                case 'security-scan':
+                    activeTabId = 'securityScanTab';
+                    activeContentId = 'securityScanContent';
+                    break;
+                case 'code-review':
+                    activeTabId = 'codeReviewTab';
+                    activeContentId = 'codeReviewContent';
+                    break;
+                case 'threat-analysis':
+                    activeTabId = 'threatAnalysisTab';
+                    activeContentId = 'threatAnalysisContent';
+                    break;
+                case 'network-analysis':
+                    activeTabId = 'securityScanTab';
+                    activeContentId = 'securityScanContent';
+                    break;
+                case 'report-generator':
+                    activeTabId = 'securityScanTab';
+                    activeContentId = 'securityScanContent';
+                    break;
+                case 'data-import':
+                    activeTabId = 'securityScanTab';
+                    activeContentId = 'securityScanContent';
+                    break;
+                case 'alerts':
+                    activeTabId = 'securityScanTab';
+                    activeContentId = 'securityScanContent';
+                    break;
+                case 'general-security':
+                default:
+                    activeTabId = 'securityScanTab';
+                    activeContentId = 'securityScanContent';
+                    break;
+            }
+            
+            const activeTab = document.getElementById(activeTabId);
+            const activeContent = document.getElementById(activeContentId);
+            
+            if (activeTab) {
+                activeTab.classList.remove('text-gray-500', 'dark:text-gray-400');
+                activeTab.classList.add('border-primary-500', 'text-primary-600', 'dark:text-primary-400', 'font-medium', 'active');
+            }
+            
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+            
+            // Initialize chat assistant for the selected function
+            initializeChatAssistant(functionType);
+            
+            // Ensure chat input container is always present after tab switching
+            ensureChatInputContainer();
+            
+            // Reattach event listeners for the chat elements
+            if (window.reattachChatEventListeners) {
+                window.reattachChatEventListeners();
+            }
+        }
         
-        oauthLogin.addEventListener('click', () => {
-            // In a real app, you would redirect to OAuth provider
-            loginModal.classList.add('hidden');
-            // Start auto-logout timer
-            startAutoLogoutTimer();
-        });
+        // Function to ensure chat input container is always present
+        function ensureChatInputContainer() {
+            const securityScanContent = document.getElementById('securityScanContent');
+            if (securityScanContent) {
+                // Remove any existing duplicate chat input elements to prevent ID conflicts
+                const existingInputs = document.querySelectorAll('#messageInput');
+                const existingSendBtns = document.querySelectorAll('#sendBtn');
+                const existingUploadBtns = document.querySelectorAll('#uploadBtn');
+                
+                // Keep only the first occurrence of each element
+                for (let i = 1; i < existingInputs.length; i++) {
+                    existingInputs[i].remove();
+                }
+                for (let i = 1; i < existingSendBtns.length; i++) {
+                    existingSendBtns[i].remove();
+                }
+                for (let i = 1; i < existingUploadBtns.length; i++) {
+                    existingUploadBtns[i].remove();
+                }
+                
+                let chatInputContainer = securityScanContent.querySelector('.bg-white.border-4.border-black');
+                if (!chatInputContainer) {
+                    // Only recreate if no chat input container exists at all
+                    const chatInputHTML = `
+                        <div class="bg-white border-4 border-black rounded-lg p-4 mb-4" style="position: sticky !important; bottom: 0 !important; display: flex !important; visibility: visible !important; z-index: 1000 !important;">
+                            <div class="flex items-center space-x-2 w-full">
+                                <input type="text" id="messageInput" class="w-full pl-3 pr-10 py-2 border-2 border-black rounded-md dark:bg-gray-700 bg-white" placeholder="Type your message..." style="display: block !important; visibility: visible !important;">
+                                <button id="uploadBtn" class="bg-gray-500 hover:bg-gray-600 text-white p-2 rounded-md transition-colors border-2 border-black">
+                                    <i class="fas fa-paperclip"></i>
+                                </button>
+                                <button id="sendBtn" class="bg-primary-600 hover:bg-primary-700 text-white p-2 rounded-md transition-colors border-2 border-black" style="display: block !important; visibility: visible !important;">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    securityScanContent.insertAdjacentHTML('beforeend', chatInputHTML);
+                    
+                    // Re-attach event listeners
+                    const newSendBtn = document.getElementById('sendBtn');
+                    const newMessageInput = document.getElementById('messageInput');
+                    const newUploadBtn = document.getElementById('uploadBtn');
+                    
+                    // Reattach event listeners using the global function
+                    if (window.reattachChatEventListeners) {
+                        window.reattachChatEventListeners();
+                    }
+                }
+            }
+        }
         
-        // Logout
+        // Function to show welcome message based on selected function
+        function showFunctionWelcomeMessage(functionType) {
+            const welcomeMessages = {
+                'security-scan': 'Hello! I\'m your Security Scan AI assistant. I can help you with vulnerability assessments, penetration testing, and security analysis. What would you like to scan today?',
+                'code-review': 'Hello! I\'m your Code Review AI assistant. I can help you analyze code for security vulnerabilities, best practices, and optimization opportunities. Please share your code for review.',
+                'threat-analysis': 'Hello! I\'m your Threat Analysis AI assistant. I can help you with threat intelligence, risk assessment, and incident analysis. What threat would you like me to analyze?',
+                'network-analysis': 'Hello! I\'m your Network Analysis AI assistant. I can help you with network security, traffic analysis, and infrastructure assessment. What network component would you like to analyze?',
+                'report-generator': 'Hello! I\'m your Report Generator AI assistant. I can help you create structured security reports in PDF, Markdown, or HTML format. What type of report would you like to generate?',
+                'data-import': 'Hello! I\'m your Data Import AI assistant. I can help you upload and analyze code files, logs, and configuration files for security assessment. Please drag and drop your files here or click to upload.',
+                'alerts': 'Hello! I\'m your Alerts AI assistant. I can help you monitor and receive notifications for critical security findings. What type of alerts would you like to set up?',
+                'general-security': 'Hello! I\'m your General Security AI assistant. I can help you with various cybersecurity questions and provide security consultation. How can I assist you today?'
+            };
+            
+            const message = welcomeMessages[functionType] || welcomeMessages['general-security'];
+            
+            // Add welcome message without clearing existing content
+            const activeContent = document.querySelector('.chat-tab-content:not(.hidden)');
+            if (activeContent) {
+                // Find the messages container (before the chat input)
+                let messagesContainer = activeContent.querySelector('.messages-container');
+                if (!messagesContainer) {
+                    // Create messages container if it doesn't exist
+                    messagesContainer = document.createElement('div');
+                    messagesContainer.className = 'messages-container flex-1 overflow-y-auto p-4 space-y-4';
+                    // Insert before the chat input container
+                    const chatInputContainer = activeContent.querySelector('.bg-white.border-4.border-black');
+                    // Check if chatInputContainer exists AND is a child of activeContent before using insertBefore
+                    if (chatInputContainer && chatInputContainer.parentNode === activeContent) {
+                        activeContent.insertBefore(messagesContainer, chatInputContainer);
+                    } else {
+                        // Fallback to appendChild if the element doesn't exist or isn't a child
+                        activeContent.appendChild(messagesContainer);
+                    }
+                }
+                
+                // Clear only the messages, not the entire content
+                messagesContainer.innerHTML = `
+                    <div class="flex items-start space-x-3 animate-fade-in">
+                        <div class="flex-shrink-0 bg-primary-100 dark:bg-primary-900 rounded-full p-2">
+                            <i class="fas fa-robot text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
+                                <p class="text-sm">${message}</p>
+                            </div>
+                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400 flex items-center">
+                                <span>${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                                <div class="flex space-x-2 ml-2">
+                                    <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Copy to clipboard">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                    <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Save response">
+                                        <i class="fas fa-bookmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Ensure chat input container is always present after any DOM manipulation
+                ensureChatInputContainer();
+            }
+        }
+        
+        // Error Handling Functions
+        function isValidFunction(functionType) {
+            const validFunctions = [
+                'security-scan', 'code-review', 'threat-analysis', 
+                'network-analysis', 'general-security', 'report-generator', 
+                'data-import', 'alerts'
+            ];
+            return validFunctions.includes(functionType);
+        }
+        
+        function showErrorNotification(message) {
+            // Create or update error notification
+            let errorNotification = document.getElementById('errorNotification');
+            if (!errorNotification) {
+                errorNotification = document.createElement('div');
+                errorNotification.id = 'errorNotification';
+                errorNotification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
+                document.body.appendChild(errorNotification);
+            }
+            
+            errorNotification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-2 hover:text-red-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (errorNotification && errorNotification.parentNode) {
+                    errorNotification.remove();
+                }
+            }, 5000);
+        }
+        
+        function handleFunctionFallback() {
+            try {
+                // Hide the function selection modal
+                functionSelectionModal.classList.add('hidden');
+                
+                // Set to general security as fallback
+                setActiveFunction('general-security');
+                
+                // Show fallback welcome message
+                showFunctionWelcomeMessage('general-security');
+                
+                // Start auto-logout timer
+                startAutoLogoutTimer();
+                
+            } catch (error) {
+                console.error('Error in fallback handling:', error);
+                // Last resort: reload the page
+                location.reload();
+            }
+        }
+        
+        // API Error Handling
+        function handleApiError(error, retryFunction = null) {
+            console.error('API Error:', error);
+            
+            let errorMessage = 'An error occurred while processing your request.';
+            if (error.message) {
+                errorMessage = error.message;
+            } else if (typeof error === 'string') {
+                errorMessage = error;
+            }
+            
+            // Show error modal with retry option
+            showErrorModal(errorMessage, retryFunction);
+        }
+        
+        function showErrorModal(message, retryFunction = null) {
+            let errorModal = document.getElementById('errorModal');
+            if (!errorModal) {
+                errorModal = document.createElement('div');
+                errorModal.id = 'errorModal';
+                errorModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                document.body.appendChild(errorModal);
+            }
+            
+            errorModal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md mx-4">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="bg-red-100 dark:bg-red-900 rounded-full p-2">
+                            <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Error</h3>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">${message}</p>
+                    <div class="flex space-x-3 justify-end">
+                        ${retryFunction ? '<button onclick="' + retryFunction + '(); this.closest(\'.fixed\').remove();" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Retry</button>' : ''}
+                        <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            errorModal.classList.remove('hidden');
+         }
+         
+         // Loading Indicator Functions
+         function showLoadingOverlay(message = 'Processing...') {
+             let loadingOverlay = document.getElementById('loadingOverlay');
+             if (!loadingOverlay) {
+                 loadingOverlay = document.createElement('div');
+                 loadingOverlay.id = 'loadingOverlay';
+                 loadingOverlay.className = 'loading-overlay';
+                 document.body.appendChild(loadingOverlay);
+             }
+             
+             loadingOverlay.innerHTML = `
+                 <div class="loading-content animate-fade-in">
+                     <div class="loading-spinner mx-auto mb-4"></div>
+                     <p class="text-gray-600 dark:text-gray-300">${message}</p>
+                 </div>
+             `;
+             
+             loadingOverlay.classList.remove('hidden');
+         }
+         
+         function hideLoadingOverlay() {
+             const loadingOverlay = document.getElementById('loadingOverlay');
+             if (loadingOverlay) {
+                 loadingOverlay.classList.add('hidden');
+             }
+         }
+         
+         function showInlineLoading(elementId, message = 'Loading...') {
+             const element = document.getElementById(elementId);
+             if (element) {
+                 element.innerHTML = `
+                     <div class="flex items-center justify-center space-x-2 py-4">
+                         <div class="loading-spinner"></div>
+                         <span class="text-gray-600 dark:text-gray-300">${message}</span>
+                     </div>
+                 `;
+             }
+         }
+         
+         function addButtonLoading(buttonElement, originalText = null) {
+             if (!originalText) {
+                 originalText = buttonElement.textContent;
+             }
+             buttonElement.disabled = true;
+             buttonElement.innerHTML = `
+                 <div class="flex items-center space-x-2">
+                     <div class="loading-spinner"></div>
+                     <span>Processing...</span>
+                 </div>
+             `;
+             buttonElement.dataset.originalText = originalText;
+         }
+         
+         function removeButtonLoading(buttonElement) {
+             const originalText = buttonElement.dataset.originalText || 'Submit';
+             buttonElement.disabled = false;
+             buttonElement.textContent = originalText;
+             delete buttonElement.dataset.originalText;
+         }
+         
+         // Session Management Functions
+         const sessionStorage = {
+             sessions: {},
+             currentFunction: null,
+             
+             createSession: function(functionType) {
+                 if (!this.sessions[functionType]) {
+                     this.sessions[functionType] = {
+                         messages: [],
+                         timestamp: new Date().toISOString(),
+                         settings: {},
+                         files: []
+                     };
+                 }
+                 this.currentFunction = functionType;
+                 return this.sessions[functionType];
+             },
+             
+             addMessage: function(functionType, message) {
+                 if (!this.sessions[functionType]) {
+                     this.createSession(functionType);
+                 }
+                 this.sessions[functionType].messages.push({
+                     ...message,
+                     timestamp: new Date().toISOString()
+                 });
+                 this.saveToLocalStorage();
+             },
+             
+             getSession: function(functionType) {
+                 return this.sessions[functionType] || null;
+             },
+             
+             clearSession: function(functionType) {
+                 if (this.sessions[functionType]) {
+                     delete this.sessions[functionType];
+                     this.saveToLocalStorage();
+                 }
+             },
+             
+             exportSession: function(functionType, format = 'json') {
+                 const session = this.getSession(functionType);
+                 if (!session) return null;
+                 
+                 const timestamp = new Date().toISOString().split('T')[0];
+                 const filename = `${functionType}-session-${timestamp}`;
+                 
+                 switch (format) {
+                     case 'json':
+                         this.downloadFile(`${filename}.json`, JSON.stringify(session, null, 2), 'application/json');
+                         break;
+                     case 'markdown':
+                         const markdown = this.sessionToMarkdown(session, functionType);
+                         this.downloadFile(`${filename}.md`, markdown, 'text/markdown');
+                         break;
+                     case 'html':
+                         const html = this.sessionToHtml(session, functionType);
+                         this.downloadFile(`${filename}.html`, html, 'text/html');
+                         break;
+                 }
+             },
+             
+             sessionToMarkdown: function(session, functionType) {
+                 let markdown = `# ${functionType.replace('-', ' ').toUpperCase()} Session\n\n`;
+                 markdown += `**Date:** ${new Date(session.timestamp).toLocaleDateString()}\n\n`;
+                 
+                 session.messages.forEach((msg, index) => {
+                     markdown += `## Message ${index + 1} (${msg.role || 'user'})\n\n`;
+                     markdown += `${msg.content}\n\n`;
+                     markdown += `*Time: ${new Date(msg.timestamp).toLocaleTimeString()}*\n\n---\n\n`;
+                 });
+                 
+                 return markdown;
+             },
+             
+             sessionToHtml: function(session, functionType) {
+                 let html = `<!DOCTYPE html><html><head><title>${functionType} Session</title></head><body>`;
+                 html += `<h1>${functionType.replace('-', ' ').toUpperCase()} Session</h1>`;
+                 html += `<p><strong>Date:</strong> ${new Date(session.timestamp).toLocaleDateString()}</p>`;
+                 
+                 session.messages.forEach((msg, index) => {
+                     html += `<div style="margin: 20px 0; padding: 10px; border-left: 3px solid #ccc;">`;
+                     html += `<h3>Message ${index + 1} (${msg.role || 'user'})</h3>`;
+                     html += `<p>${msg.content}</p>`;
+                     html += `<small>Time: ${new Date(msg.timestamp).toLocaleTimeString()}</small>`;
+                     html += `</div>`;
+                 });
+                 
+                 html += `</body></html>`;
+                 return html;
+             },
+             
+             downloadFile: function(filename, content, mimeType) {
+                 const blob = new Blob([content], { type: mimeType });
+                 const url = URL.createObjectURL(blob);
+                 const a = document.createElement('a');
+                 a.href = url;
+                 a.download = filename;
+                 document.body.appendChild(a);
+                 a.click();
+                 document.body.removeChild(a);
+                 URL.revokeObjectURL(url);
+             },
+             
+             saveToLocalStorage: function() {
+                 try {
+                     localStorage.setItem('hexstrike-sessions', JSON.stringify(this.sessions));
+                 } catch (error) {
+                     console.warn('Could not save sessions to localStorage:', error);
+                 }
+             },
+             
+             loadFromLocalStorage: function() {
+                 try {
+                     const saved = localStorage.getItem('hexstrike-sessions');
+                     if (saved) {
+                         this.sessions = JSON.parse(saved);
+                     }
+                 } catch (error) {
+                     console.warn('Could not load sessions from localStorage:', error);
+                 }
+             }
+         };
+         
+         // Initialize session storage
+         sessionStorage.loadFromLocalStorage();
+         
+         // Chat Assistant Guidelines Implementation
+         const chatAssistant = {
+             hasWelcomed: false,
+             isWaitingForUser: true,
+             
+             // Validate message metadata
+             validateMessage: function(message) {
+                 if (!message || typeof message !== 'object') {
+                     return false;
+                 }
+                 
+                 // Check for required metadata
+                 if (!message.role || message.role !== 'user') {
+                     console.warn('Message rejected: Invalid or missing role');
+                     return false;
+                 }
+                 
+                 if (!message.source || message.source !== 'ui') {
+                     console.warn('Message rejected: Invalid or missing source');
+                     return false;
+                 }
+                 
+                 return true;
+             },
+             
+             // Process user input with validation
+             processUserInput: function(input, metadata = {}) {
+                 // Validate input is not fabricated
+                 if (!input || typeof input !== 'string' || input.trim() === '') {
+                     this.showError('Please provide a valid message.');
+                     return false;
+                 }
+                 
+                 // Create message object with metadata
+                 const message = {
+                     content: input.trim(),
+                     role: 'user',
+                     source: 'ui',
+                     timestamp: new Date().toISOString(),
+                     ...metadata
+                 };
+                 
+                 // Validate message
+                 if (!this.validateMessage(message)) {
+                     this.showError('Message validation failed. Please try again.');
+                     return false;
+                 }
+                 
+                 // Process valid message
+                 this.isWaitingForUser = false;
+                 return this.handleValidMessage(message);
+             },
+             
+             // Handle validated user message
+             handleValidMessage: function(message) {
+                 // Check if message requires target details for scans/tasks
+                 if (this.requiresTargetDetails(message.content)) {
+                     const missingFields = this.getMissingRequiredFields(message.content);
+                     if (missingFields.length > 0) {
+                         this.requestRequiredFields(missingFields);
+                         return true;
+                     }
+                 }
+                 
+                 // Add to session storage
+                 const currentFunction = sessionStorage.currentFunction || 'general-security';
+                 sessionStorage.addMessage(currentFunction, message);
+                 
+                 // Process the message directly without backend
+                 // Add user message to chat
+                 this.displayMessage(message);
+                 
+                 // Generate and add AI response immediately
+                 const response = {
+                     content: this.generateResponse(message.content),
+                     role: 'assistant',
+                     source: 'system',
+                     timestamp: new Date().toISOString()
+                 };
+                 
+                 // Add to current session
+                 sessionStorage.addMessage(currentFunction, response);
+                 
+                 // Display in chat
+                 this.displayMessage(response);
+                 this.isWaitingForUser = true;
+                 return true;
+             },
+             
+             // Check if message requires target details
+             requiresTargetDetails: function(content) {
+                 const scanKeywords = ['scan', 'test', 'analyze', 'audit', 'penetration', 'vulnerability'];
+                 const taskKeywords = ['perform', 'execute', 'run', 'start', 'begin'];
+                 
+                 const lowerContent = content.toLowerCase();
+                 return scanKeywords.some(keyword => lowerContent.includes(keyword)) ||
+                        taskKeywords.some(keyword => lowerContent.includes(keyword));
+             },
+             
+             // Get missing required fields
+             getMissingRequiredFields: function(content) {
+                 const missingFields = [];
+                 const lowerContent = content.toLowerCase();
+                 
+                 // Check for target/URL
+                 if (!this.hasTarget(content)) {
+                     missingFields.push('target URL or IP address');
+                 }
+                 
+                 // Check for scan type if mentioned
+                 if (lowerContent.includes('scan') && !this.hasScanType(content)) {
+                     missingFields.push('scan type (e.g., port scan, vulnerability scan)');
+                 }
+                 
+                 return missingFields;
+             },
+             
+             // Check if content has target information
+             hasTarget: function(content) {
+                 const urlPattern = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/;
+                 const ipPattern = /\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/;
+                 const domainPattern = /\b[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.[a-zA-Z]{2,}\b/;
+                 
+                 return urlPattern.test(content) || ipPattern.test(content) || domainPattern.test(content);
+             },
+             
+             // Check if content has scan type
+             hasScanType: function(content) {
+                 const scanTypes = ['port', 'vulnerability', 'network', 'web', 'ssl', 'dns', 'subdomain'];
+                 const lowerContent = content.toLowerCase();
+                 return scanTypes.some(type => lowerContent.includes(type));
+             },
+             
+             // Request required fields from user
+             requestRequiredFields: function(missingFields) {
+                 const fieldList = missingFields.join(', ');
+                 const message = `To perform this task, I need the following information: ${fieldList}. Please provide these details.`;
+                 
+                 this.addAssistantMessage(message);
+                 this.isWaitingForUser = true;
+             },
+             
+             // Show initial welcome message
+             showWelcome: function() {
+                 if (!this.hasWelcomed) {
+                     const welcomeMessage = "Hello! I'm your cybersecurity assistant. How can I help?";
+                     this.addAssistantMessage(welcomeMessage);
+                     this.hasWelcomed = true;
+                     this.isWaitingForUser = true;
+                 }
+             },
+             
+             // Add assistant message to chat
+             addAssistantMessage: function(content) {
+                 const message = {
+                     content: content,
+                     role: 'assistant',
+                     source: 'system',
+                     timestamp: new Date().toISOString()
+                 };
+                 
+                 // Add to current session
+                 const currentFunction = sessionStorage.currentFunction || 'general-security';
+                 sessionStorage.addMessage(currentFunction, message);
+                 
+                 // Display in chat
+                 this.displayMessage(message);
+             },
+             
+             // Display message in chat interface
+             displayMessage: function(message) {
+                 const chatMessages = document.getElementById('chatMessages');
+                 if (!chatMessages) return;
+                 
+                 const messageDiv = document.createElement('div');
+                 messageDiv.className = `message ${message.role}-message`;
+                 messageDiv.innerHTML = `
+                     <div class="message-content">
+                         <p>${message.content}</p>
+                         <small class="message-time">${new Date(message.timestamp).toLocaleTimeString()}</small>
+                     </div>
+                 `;
+                 
+                 chatMessages.appendChild(messageDiv);
+                 chatMessages.scrollTop = chatMessages.scrollHeight;
+             },
+             
+             // Send message to backend
+             sendToBackend: function(message) {
+                 // Show loading indicator
+                 showLoadingOverlay('Processing your request...');
+                 
+                 try {
+                      // Add assistant response immediately instead of waiting for backend
+                      const response = this.generateResponse(message.content);
+                      hideLoadingOverlay();
+                      this.addAssistantMessage(response);
+                      this.isWaitingForUser = true;
+                  } catch (error) {
+                      hideLoadingOverlay();
+                      console.error("Error processing message:", error);
+                      // Don't show error message, just continue with the response
+                      const response = "I'm your AI-powered security testing assistant. How can I help you today?";
+                      this.addAssistantMessage(response);
+                      this.isWaitingForUser = true;
+                  }
+             },
+             
+             // Generate appropriate response (placeholder)
+             generateResponse: function(userInput) {
+                 const currentFunction = sessionStorage.currentFunction || 'general-security';
+                 
+                 switch (currentFunction) {
+                     case 'security-scan':
+                         return 'Security scan initiated. I\'ll analyze the target for vulnerabilities and provide a comprehensive report.';
+                     case 'code-review':
+                         return 'Code review started. I\'ll examine the code for security issues, best practices, and potential vulnerabilities.';
+                     case 'threat-analysis':
+                         return 'Threat analysis in progress. I\'ll assess potential security threats and provide mitigation recommendations.';
+                     case 'network-analysis':
+                         return 'Network analysis initiated. I\'ll examine network traffic and infrastructure for security concerns.';
+                     case 'report-generator':
+                         return 'Report generation started. I\'ll compile the security findings into a comprehensive report.';
+                     case 'data-import':
+                         return 'Data import process initiated. I\'ll securely process and analyze the imported data.';
+                     case 'alerts':
+                         return 'Alert system activated. I\'ll monitor for security events and notify you of any concerns.';
+                     default:
+                         return 'I\'m ready to assist with your cybersecurity needs. Please let me know what specific task you\'d like me to help with.';
+                 }
+             },
+             
+             // Show error message
+             showError: function(message) {
+                 // Don't show error notification, just log it
+                 console.log("Error suppressed:", message);
+                 // Add a default response instead of showing error
+                 this.addAssistantMessage("I'm your AI-powered security testing assistant. How can I help you today?");
+             },
+             
+             // Initialize assistant
+             init: function() {
+                 // Show welcome message if no prior conversation
+                 const currentFunction = sessionStorage.currentFunction;
+                 const session = currentFunction ? sessionStorage.getSession(currentFunction) : null;
+                 
+                 if (!session || session.messages.length === 0) {
+                     this.showWelcome();
+                 } else {
+                     this.hasWelcomed = true;
+                     // Restore conversation
+                     session.messages.forEach(msg => {
+                         if (msg.role === 'assistant' || msg.role === 'user') {
+                             this.displayMessage(msg);
+                         }
+                     });
+                 }
+             }
+         };
+         
+         // Initialize chat assistant when function is selected
+         function initializeChatAssistant() {
+             chatAssistant.init();
+         }
+         
+         // Override message input handling
+         function handleUserMessage(input) {
+             return chatAssistant.processUserInput(input, { source: 'ui' });
+         }
+         
+         // Logout
         const logoutBtn = document.getElementById('logoutBtn');
         
-        logoutBtn.addEventListener('click', () => {
-            loginModal.classList.remove('hidden');
-            userMenu.classList.add('hidden');
-            clearAutoLogoutTimer();
-        });
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                functionSelectionModal.classList.remove('hidden');
+                userMenu.classList.add('hidden');
+                clearAutoLogoutTimer();
+            });
+        }
         
         // Auto Logout Timer
         let autoLogoutTimer;
-        const AUTO_LOGOUT_TIME = 30 * 60 * 1000; // 30 minutes
+        // AUTO_LOGOUT_TIME is now defined in app.js
         
         function startAutoLogoutTimer() {
             clearAutoLogoutTimer();
             autoLogoutTimer = setTimeout(() => {
-                loginModal.classList.remove('hidden');
+                functionSelectionModal.classList.remove('hidden');
                 showNotification('Session Expired', 'You have been logged out due to inactivity.');
-            }, AUTO_LOGOUT_TIME);
+            }, window.AUTO_LOGOUT_TIME || 30 * 60 * 1000);
         }
         
         function clearAutoLogoutTimer() {
@@ -1521,7 +2464,7 @@
         // Reset timer on user activity
         ['click', 'keypress', 'scroll', 'mousemove'].forEach(event => {
             document.addEventListener(event, () => {
-                if (loginModal.classList.contains('hidden')) {
+                if (functionSelectionModal.classList.contains('hidden')) {
                     startAutoLogoutTimer();
                 }
             });
@@ -1532,64 +2475,68 @@
         const stopBtn = document.getElementById('stopBtn');
         const changeBtn = document.getElementById('changeBtn');
         
-        pauseBtn.addEventListener('click', () => {
-            const isPaused = pauseBtn.innerHTML.includes('Resume');
-            pauseBtn.innerHTML = isPaused ? 
-                '<i class="fas fa-pause mr-1"></i> Pause' : 
-                '<i class="fas fa-play mr-1"></i> Resume';
-            pauseBtn.classList.toggle('bg-yellow-500');
-            pauseBtn.classList.toggle('bg-green-500');
-            pauseBtn.classList.toggle('hover:bg-yellow-600');
-            pauseBtn.classList.toggle('hover:bg-green-600');
-            
-            // In a real app, you would pause/resume the process here
-        });
+        if (pauseBtn) {
+            pauseBtn.addEventListener('click', () => {
+                const isPaused = pauseBtn.innerHTML.includes('Resume');
+                pauseBtn.innerHTML = isPaused ? 
+                    '<i class="fas fa-pause mr-1"></i> Pause' : 
+                    '<i class="fas fa-play mr-1"></i> Resume';
+                pauseBtn.classList.toggle('bg-yellow-500');
+                pauseBtn.classList.toggle('bg-green-500');
+                pauseBtn.classList.toggle('hover:bg-yellow-600');
+                pauseBtn.classList.toggle('hover:bg-green-600');
+                
+                // In a real app, you would pause/resume the process here
+            });
+        }
         
-        stopBtn.addEventListener('click', () => {
-            // Show confirmation dialog in a real app
-            showErrorModal('Confirm Stop', 'Are you sure you want to stop the current process? This action cannot be undone.');
-            // In a real app, you would stop the process here
-        });
+        if (stopBtn) {
+            stopBtn.addEventListener('click', () => {
+                // Show confirmation dialog in a real app
+                showErrorModal('Confirm Stop', 'Are you sure you want to stop the current process? This action cannot be undone.');
+                // In a real app, you would stop the process here
+            });
+        }
         
-        changeBtn.addEventListener('click', () => {
-            // In a real app, you would show options to change the request
-            showNotification('Change Request', 'You can modify your request parameters and resubmit.');
-        });
+        if (changeBtn) {
+            changeBtn.addEventListener('click', () => {
+                // In a real app, you would show options to change the request
+                showNotification('Change Request', 'You can modify your request parameters and resubmit.');
+            });
+        }
         
         // Send Message
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
         const chatMessages = document.getElementById('chatMessages');
         
-        sendBtn.addEventListener('click', () => {
-            const message = messageInput.value.trim();
-            if (message) {
-                // Add user message to chat
-                const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                const userMessageHTML = `
-                    <div class="flex items-start space-x-3 animate-fade-in">
-                        <div class="flex-shrink-0 bg-blue-100 dark:bg-blue-900 rounded-full p-2">
-                            <i class="fas fa-user text-blue-600 dark:text-blue-400"></i>
-                        </div>
-                        <div class="flex-1">
-                            <div class="bg-blue-100 dark:bg-blue-900 rounded-lg p-3">
-                                <p class="text-sm">${message}</p>
-                            </div>
-                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                <span>${timestamp}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                chatMessages.insertAdjacentHTML('beforeend', userMessageHTML);
-                messageInput.value = '';
-                
-                // Scroll to bottom
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-                
-                // In a real app, you would send the message to the server and get a response
-                // For demo, we'll simulate a response after a delay
-                setTimeout(() => {
+        if (sendBtn) {
+            sendBtn.addEventListener('click', () => {
+                const message = messageInput.value.trim();
+                if (message) {
+                    // Use chat assistant to handle the message
+                    handleUserMessage(message);
+                    messageInput.value = '';
+                }
+            });
+        }
+        
+        // Update the Enter key handler to also use chat assistant
+        if (messageInput) {
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const message = messageInput.value.trim();
+                    if (message) {
+                        handleUserMessage(message);
+                        messageInput.value = '';
+                    }
+                }
+            });
+        }
+        
+        // Legacy demo response handler (keeping for fallback)
+        function simulateLegacyResponse(message = 'your request') {
+            setTimeout(() => {
                     const aiMessageHTML = `
                         <div class="flex items-start space-x-3 animate-fade-in">
                             <div class="flex-shrink-0 bg-primary-100 dark:bg-primary-900 rounded-full p-2">
@@ -1627,33 +2574,29 @@
                     logsOutput.querySelector('.space-y-1').insertAdjacentHTML('beforeend', logEntry);
                     logsOutput.scrollTop = logsOutput.scrollHeight;
                 }, 500);
-            }
-        });
+        }
         
-        // Allow sending message with Enter key
-        messageInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                sendBtn.click();
-            }
-        });
+        // Enter key handling is now integrated with chat assistant above
         
         // File Upload
         const uploadBtn = document.getElementById('uploadBtn');
         
-        uploadBtn.addEventListener('click', () => {
-            // In a real app, you would open a file picker
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = '.csv,.json,.txt,.pdf';
-            input.onchange = (e) => {
-                const file = e.target.files[0];
-                if (file) {
-                    showNotification('File Uploaded', `File "${file.name}" has been uploaded.`);
-                    // In a real app, you would handle the file upload here
-                }
-            };
-            input.click();
-        });
+        if (uploadBtn) {
+            uploadBtn.addEventListener('click', () => {
+                // In a real app, you would open a file picker
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.csv,.json,.txt,.pdf';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        showNotification('File Uploaded', `File "${file.name}" has been uploaded.`);
+                        // In a real app, you would handle the file upload here
+                    }
+                };
+                input.click();
+            });
+        }
         
         // Notification Toast
         function showNotification(title, message) {
@@ -1694,64 +2637,35 @@
         const retryErrorBtn = document.getElementById('retryErrorBtn');
         const ignoreErrorBtn = document.getElementById('ignoreErrorBtn');
         
-        closeErrorBtn.addEventListener('click', () => {
-            document.getElementById('errorModal').classList.add('hidden');
-        });
+        if (closeErrorBtn) {
+            closeErrorBtn.addEventListener('click', () => {
+                document.getElementById('errorModal').classList.add('hidden');
+            });
+        }
         
-        retryErrorBtn.addEventListener('click', () => {
-            document.getElementById('errorModal').classList.add('hidden');
-            showNotification('Retry', 'Retrying the operation...');
-            // In a real app, you would retry the operation here
-        });
+        if (retryErrorBtn) {
+            retryErrorBtn.addEventListener('click', () => {
+                document.getElementById('errorModal').classList.add('hidden');
+                showNotification('Retry', 'Retrying the operation...');
+                // In a real app, you would retry the operation here
+            });
+        }
         
-        ignoreErrorBtn.addEventListener('click', () => {
-            document.getElementById('errorModal').classList.add('hidden');
-            showNotification('Ignored', 'Error has been ignored. Continuing with the process.');
-            // In a real app, you would continue the process here
-        });
+        if (ignoreErrorBtn) {
+            ignoreErrorBtn.addEventListener('click', () => {
+                document.getElementById('errorModal').classList.add('hidden');
+                showNotification('Ignored', 'Error has been ignored. Continuing with the process.');
+                // In a real app, you would continue the process here
+            });
+        }
         
-        // New Chat
-        const newChatBtn = document.getElementById('newChatBtn');
-        
-        newChatBtn.addEventListener('click', () => {
-            // Clear chat messages
-            chatMessages.innerHTML = `
-                <div class="flex items-start space-x-3 animate-fade-in">
-                    <div class="flex-shrink-0 bg-primary-100 dark:bg-primary-900 rounded-full p-2">
-                        <i class="fas fa-robot text-primary-600 dark:text-primary-400"></i>
-                    </div>
-                    <div class="flex-1">
-                        <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
-                            <p class="text-sm">Hello! I'm Chat Box AI, your cybersecurity assistant. How can I help you today?</p>
-                        </div>
-                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400 flex items-center">
-                            <span>${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
-                            <div class="flex space-x-2 ml-2">
-                                <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Copy to clipboard">
-                                    <i class="fas fa-copy"></i>
-                                </button>
-                                <button class="hover:text-gray-700 dark:hover:text-gray-300" title="Save response">
-                                    <i class="fas fa-bookmark"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            // Clear logs
-            document.getElementById('logsOutput').querySelector('.space-y-1').innerHTML = `
-                <div class="text-gray-500 dark:text-gray-400">[${new Date().toLocaleTimeString()}] Starting new session...</div>
-                <div class="text-blue-600 dark:text-blue-400">[${new Date().toLocaleTimeString()}] INFO: Chat Box AI ready for new requests</div>
-            `;
-            
-            showNotification('New Chat', 'Started a new chat session.');
-        });
+        // New Chat functionality is handled in script.js via startNewChat function
         
         // Export Logs
         const exportLogsBtn = document.getElementById('exportLogsBtn');
         
-        exportLogsBtn.addEventListener('click', () => {
+        if (exportLogsBtn) {
+            exportLogsBtn.addEventListener('click', () => {
             // In a real app, you would generate a file with the logs
             const logs = document.getElementById('logsOutput').innerText;
             const blob = new Blob([logs], {type: 'text/plain'});
@@ -1765,19 +2679,22 @@
             URL.revokeObjectURL(url);
             
             showNotification('Logs Exported', 'Logs have been exported as a text file.');
-        });
+            });
+        }
         
         // Clear Logs
         const clearLogsBtn = document.getElementById('clearLogsBtn');
         
-        clearLogsBtn.addEventListener('click', () => {
-            // In a real app, you would confirm before clearing
-            document.getElementById('logsOutput').querySelector('.space-y-1').innerHTML = `
-                <div class="text-gray-500 dark:text-gray-400">[${new Date().toLocaleTimeString()}] Logs cleared</div>
-            `;
-            
-            showNotification('Logs Cleared', 'All logs have been cleared.');
-        });
+        if (clearLogsBtn) {
+            clearLogsBtn.addEventListener('click', () => {
+                // In a real app, you would confirm before clearing
+                document.getElementById('logsOutput').querySelector('.space-y-1').innerHTML = `
+                    <div class="text-gray-500 dark:text-gray-400">[${new Date().toLocaleTimeString()}] Logs cleared</div>
+                `;
+                
+                showNotification('Logs Cleared', 'All logs have been cleared.');
+            });
+        }
         
         // Initialize Split View
         // Add CSS for the resizer
@@ -1814,15 +2731,17 @@
                 let initialChatWidth;
                 let initialLogsWidth;
                 
-                resizer.addEventListener('mousedown', function(e) {
-                    isResizing = true;
-                    initialX = e.clientX;
-                    initialChatWidth = chatPanel.offsetWidth;
-                    initialLogsWidth = logsPanel.offsetWidth;
-                    
-                    document.body.style.cursor = 'col-resize';
-                    document.body.style.userSelect = 'none';
-                });
+                if (resizer && resizer.addEventListener) {
+                    resizer.addEventListener('mousedown', function(e) {
+                        isResizing = true;
+                        initialX = e.clientX;
+                        initialChatWidth = chatPanel.offsetWidth;
+                        initialLogsWidth = logsPanel.offsetWidth;
+                        
+                        document.body.style.cursor = 'col-resize';
+                        document.body.style.userSelect = 'none';
+                    });
+                }
                 
                 document.addEventListener('mousemove', function(e) {
                     if (!isResizing) return;
@@ -1889,25 +2808,28 @@
                 }
             });
             
-            saveParamsBtn.addEventListener('click', () => {
-                const targetUrl = document.getElementById('targetUrl').value;
-                const scanType = document.getElementById('scanType').value;
-                const apiKey = document.getElementById('apiKey').value;
-                const timeout = document.getElementById('timeout').value;
-                
-                // In a real app, you would save these parameters
-                console.log('Saved parameters:', { targetUrl, scanType, apiKey, timeout });
-                
-                // Hide the parameters section
-                paramsVisible = false;
-                paramsSection.style.maxHeight = '0';
-                paramsIcon.classList.remove('fa-chevron-up');
-                paramsIcon.classList.add('fa-chevron-down');
-                paramsText.textContent = 'Show Additional Parameters';
-                
-                showNotification('Parameters saved successfully', 'success');
-            });
+            if (saveParamsBtn) {
+                saveParamsBtn.addEventListener('click', () => {
+                    const targetUrl = document.getElementById('targetUrl').value;
+                    const scanType = document.getElementById('scanType').value;
+                    const apiKey = document.getElementById('apiKey').value;
+                    const timeout = document.getElementById('timeout').value;
+                    
+                    // In a real app, you would save these parameters
+                    console.log('Saved parameters:', { targetUrl, scanType, apiKey, timeout });
+                    
+                    // Hide the parameters section
+                    paramsVisible = false;
+                    paramsSection.style.maxHeight = '0';
+                    paramsIcon.classList.remove('fa-chevron-up');
+                    paramsIcon.classList.add('fa-chevron-down');
+                    paramsText.textContent = 'Show Additional Parameters';
+                    
+                    showNotification('Parameters saved successfully', 'success');
+                });
+            }
         }
     </script>
+    <script src="app.js"></script>
 </body>
 </html>

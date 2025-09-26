@@ -1,0 +1,25 @@
+Area,Finding,Impact,Effort,Risk,Owner,ETA,Status
+Security,Revoke INSERT/UPDATE/DELETE from PUBLIC and broad roles,4,1,2,DBA,1d,Planned
+Observability,Enable pg_stat_statements and create extension in DB,3,1,1,DBA,0.5d,Planned
+Performance,Create index on users.email for fast lookups,4,2,2,DBA,1d,Planned
+Performance,Create composite index on orders(user_id, created_at) for common filters/sorts,4,2,2,DBA,1d,Planned
+Performance,Create pg_trgm GIN index for LIKE searches on users.name (or search fields),3,2,2,DBA,1d,Planned
+Performance,Add supporting indexes for foreign key columns (all *_id),4,2,2,DBA,2d,Planned
+Maintenance,VACUUM/ANALYZE tables with high dead tuples and tune autovacuum per-table,4,2,2,DBA,2d,Planned
+Integrity,VALIDATE any NOT VALID constraints,3,1,2,DBA,0.5d,Planned
+Integrity,Add NOT NULL to tenant_id where nullable,4,2,3,DBA,1d,Planned
+Integrity,Add NOT NULL + DEFAULT now() to created_at and updated_at,4,2,3,DBA,1d,Planned
+Integrity,Add UNIQUE constraint on users(email) or (tenant_id,email) for multitenant,4,3,3,DBA,2d,Planned
+Integrity,Add CHECK on status values (e.g., IN ('active','inactive')),3,2,2,DBA,1d,Planned
+Security,Enable RLS and define tenant isolation policies on multitenant tables,5,3,3,DBA,3d,Planned
+Security,Force RLS on critical tables,4,2,3,DBA,1d,Planned
+Security,Implement pgcrypto-based protection for sensitive PII (e.g., email/identifiers),4,3,3,App+DBA,3d,Planned
+Performance,Drop unused large indexes (>10MB, 0 scans) after review,3,2,3,DBA,1d,Planned
+Performance,Add partial index on orders(status) WHERE status='active',3,2,2,DBA,1d,Planned
+Performance,Add time-based index on orders.created_at for range queries,4,2,2,DBA,1d,Planned
+Performance,Add composite index to satisfy frequent LIMIT 1 lookups (align WHERE/ORDER),3,2,2,DBA,1d,Planned
+Maintenance,Monitor XID age and schedule proactive vacuums,3,2,2,DBA,1d,Planned
+Security,Remove superuser/bypass RLS flags from non-admin roles,5,3,4,SecOps,2d,Planned
+Security,Remove membership from dangerous system roles (e.g., pg_write_server_files),5,2,4,SecOps,1d,Planned
+Observability,Embed EXPLAIN (ANALYZE, BUFFERS) workflow for top queries,3,1,1,DBA,1d,Planned
+Governance,Add CI tests to assert constraints (NOT NULL/UNIQUE/CHECK/FK) remain enforced,4,2,2,App,2d,Planned

@@ -1,77 +1,129 @@
-# Chat Box AI
+# Vision-X - Advanced Cybersecurity Chat Assistant
+Vision-X: Intelligent SaaS for Healthcare
 
-A comprehensive AI-powered cybersecurity platform that integrates multiple security tools and provides intelligent analysis capabilities through a modern chat interface.
+[![CI/CD Pipeline](https://github.com/your-org/vision-x/workflows/CI/badge.svg)](https://github.com/your-org/vision-x/actions)
+[![Security Scan](https://github.com/your-org/vision-x/workflows/Security%20Scan/badge.svg)](https://github.com/your-org/vision-x/actions)
+[![Docker Build](https://img.shields.io/docker/build/hexstrike/vision-x)](https://hub.docker.com/r/hexstrike/vision-x)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python Version](https://img.shields.io/badge/python-3.11+-blue.svg)](https://python.org)
 
-## Overview
+Vision-X is a sophisticated cybersecurity chat assistant that combines the power of AI with professional penetration testing tools. It provides an intuitive interface for security professionals to conduct assessments, analyze vulnerabilities, and generate comprehensive reports.
 
-Chat Box AI is an advanced cybersecurity framework that combines artificial intelligence with industry-standard security tools to provide automated vulnerability assessment, penetration testing, and security analysis. The platform features a user-friendly chat interface for interacting with AI agents and accessing powerful security capabilities.
-
-## Features
+## 🚀 Features
 
 ### Core Capabilities
-- **AI-Powered Security Analysis**: Intelligent vulnerability assessment and threat detection
-- **Interactive Chat Interface**: Modern web-based interface for seamless interaction
-- **Multi-Tool Integration**: Support for 150+ security tools and frameworks
-- **Automated Penetration Testing**: Streamlined security testing workflows
-- **Real-time Monitoring**: Continuous security monitoring and alerting
-- **Intelligent Error Recovery**: Advanced error handling and recovery systems
+- **AI-Powered Chat Interface**: Natural language interaction with cybersecurity tools
+- **Integrated Security Tools**: Nmap, Nuclei, SQLMap, Gobuster, and more
+- **Real-time Vulnerability Scanning**: Automated security assessments
+- **Comprehensive Reporting**: Detailed vulnerability reports with remediation guidance
+- **Role-Based Access Control**: Secure multi-user environment
+- **MCP Integration**: Model Context Protocol for enhanced AI capabilities
 
-### Integrated Security Tools
-- **Network Security**: Nmap, Masscan, Zmap
-- **Web Application Testing**: Burp Suite, OWASP ZAP, Nikto
-- **Binary Analysis**: Ghidra, Radare2, IDA Pro
-- **Forensics**: Volatility, Autopsy, Sleuth Kit
-- **Exploitation**: Metasploit, Empire, Cobalt Strike
-- **And many more...
+### Security Features
+- **Sandboxed Execution**: Isolated tool execution environment
+- **Rate Limiting**: Protection against abuse and resource exhaustion
+- **Audit Logging**: Complete activity tracking and compliance
+- **JWT Authentication**: Secure session management
+- **Input Validation**: Comprehensive security controls
+- **RBAC System**: Fine-grained permission management
 
-## Architecture
+### Technical Features
+- **Microservices Architecture**: Scalable and maintainable design
+- **Docker Containerization**: Easy deployment and scaling
+- **Redis Queue System**: Asynchronous task processing
+- **PostgreSQL Database**: Reliable data persistence
+- **Nginx Reverse Proxy**: High-performance web serving
+- **CI/CD Pipeline**: Automated testing and deployment
+
+## 🏗️ Architecture
 
 ```
-┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   Chat Interface │────│  Chat Box Server  │────│  Security Tools │
-│   (Frontend)     │    │   (Backend)      │    │   Integration   │
-└─────────────────┘    └──────────────────┘    └─────────────────┘
-         │                        │                        │
-         │                        │                        │
-    ┌────▼────┐              ┌────▼────┐              ┌────▼────┐
-    │   UI    │              │   MCP   │              │  Tools  │
-    │ Components│              │ Protocol│              │ Manager │
-    └─────────┘              └─────────┘              └─────────┘
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   Chat Server   │    │   Worker Pool   │
+│   (Static)      │◄──►│   (Flask API)   │◄──►│   (Background)  │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Nginx         │    │   PostgreSQL    │    │   Redis Queue   │
+│   (Reverse      │    │   (Database)    │    │   (Tasks)       │
+│    Proxy)       │    │                 │    │                 │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
 ```
 
-## Installation
+### Component Overview
 
-### Prerequisites
-- Python 3.8 or higher
-- Node.js (for development)
-- Git
+- **Frontend**: Modern web interface built with vanilla JavaScript
+- **Chat Server**: Flask-based API server handling user interactions
+- **Worker Pool**: Background workers executing security tools
+- **Database**: PostgreSQL for persistent data storage
+- **Cache/Queue**: Redis for session management and task queuing
+- **Reverse Proxy**: Nginx for load balancing and SSL termination
 
-### Quick Start
+## 📋 Prerequisites
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/your-org/chatbox-ai.git
-   cd chatbox-ai
-   ```
+### System Requirements
+- **OS**: Linux (Ubuntu 20.04+ recommended) or Windows with WSL2
+- **Memory**: 8GB RAM minimum, 16GB recommended
+- **Storage**: 20GB free space
+- **Network**: Internet access for tool updates and AI services
 
-2. **Install Python dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Software Dependencies
+- **Docker**: 20.10+ with Docker Compose
+- **Python**: 3.11+ (for development)
+- **Git**: Latest version
+- **PowerShell**: 5.1+ (Windows) or PowerShell Core (Linux/macOS)
 
-3. **Start the backend server**
-   ```bash
-   python chatbox_server.py
-   ```
+## 🚀 Quick Start
 
-4. **Launch the chat interface**
-   ```bash
-   cd chat-interface
-   python -m http.server 8080
-   ```
+### 1. Clone the Repository
+```bash
+git clone https://github.com/your-org/vision-x.git
+cd vision-x
+```
 
-5. **Access the application**
-   Open your browser and navigate to `http://localhost:8080`
+### 2. Environment Setup
+```bash
+# Copy environment template
+cp .env.docker .env
+
+# Edit configuration (see Configuration section)
+nano .env
+```
+
+### 3. Docker Deployment
+
+#### Windows (PowerShell)
+```powershell
+# Make script executable and run setup
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+.\docker-manage.ps1 setup
+.\docker-manage.ps1 start
+```
+
+#### Linux/macOS
+```bash
+# Make script executable
+chmod +x docker-manage.sh
+
+# Run setup and start
+./docker-manage.sh setup
+./docker-manage.sh start
+```
+
+### 4. Access the Application
+- **Web Interface**: https://localhost:8443
+- **API Documentation**: https://localhost:8443/api/docs
+- **Health Check**: https://localhost:8443/health
+
+### 5. Default Credentials
+```
+Username: admin
+Password: admin123
+```
+
+**⚠️ Important**: Change default credentials immediately after first login!
 
 ## Usage
 
@@ -93,7 +145,7 @@ python chatbox_server.py --help
 
 ### Chat Interface
 
-The chat interface provides an intuitive way to interact with Chat Box AI:
+The chat interface provides an intuitive way to interact with Vision-X:
 
 1. **Authentication**: Secure login system with user management
 2. **AI Conversations**: Natural language interaction with security AI
@@ -213,4 +265,4 @@ For support and questions:
 
 ---
 
-**Chat Box AI** - Empowering cybersecurity through artificial intelligence.
+**Vision-X** — Intelligent SaaS for Healthcare.

@@ -1,0 +1,20 @@
+﻿{
+    "timestamp":  "2025-09-12 21:30:20",
+    "open_ports":  [
+                       "80/tcp http",
+                       "443/tcp https"
+                   ],
+    "scan_time":  "11.38 seconds",
+    "ip":  "23.215.0.138",
+    "filtered_ports":  [
+                           "21/tcp ftp",
+                           "22/tcp ssh",
+                           "25/tcp smtp",
+                           "53/tcp domain",
+                           "110/tcp pop3",
+                           "143/tcp imap",
+                           "993/tcp imaps",
+                           "995/tcp pop3s"
+                       ],
+    "target":  "example.com"
+}

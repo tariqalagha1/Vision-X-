@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+.cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE/editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+chat_box.log
+security_events.log
+security_alerts.log
+security_reports.log
+
+# Tests and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables (DO NOT COMMIT SECRETS)
+.env
+.env.*
+*.env.local
+
+# App settings (contains user-specific config and masked keys)
+settings/
+!settings/README.md
+
+# Database artifacts
+*.sqlite
+*.sqlite3
+*.db
+
+# Cached/generated artifacts
+/tmp/
+*.tmp
+
+# Scraping artifacts
+screenshot_*.png
+scraped_html_*.html
+cookies_*.json
+
+# Backups
+backup_*/
+*.bak
+
+# Node
+node_modules/

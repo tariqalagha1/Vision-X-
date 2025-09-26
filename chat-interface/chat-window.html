@@ -1412,7 +1412,12 @@
                         }
                     });
                     
-                    container.insertBefore(tab, addBtn);
+                    // Add null check to ensure addBtn exists and is a child of container
+                    if (addBtn && addBtn.parentNode === container) {
+                        container.insertBefore(tab, addBtn);
+                    } else {
+                        container.appendChild(tab);
+                    }
                 });
             }
 

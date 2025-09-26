@@ -1,0 +1,21 @@
+﻿{
+    "headers":  {
+                    "Last-Modified":  "Mon, 13 Jan 2025 20:11:20 GMT",
+                    "Alt-Svc":  "h3=\":443\"; ma=93600",
+                    "Content-Type":  "text/html",
+                    "ETag":  "\"84238dfc8092e5d9c0dac8ef93371a07:1736799080.121134\"",
+                    "Date":  "Fri, 12 Sep 2025 18:30:36 GMT",
+                    "Connection":  "keep-alive",
+                    "Cache-Control":  "max-age=86000"
+                },
+    "security_headers":  {
+                             "Referrer-Policy":  "Missing",
+                             "X-XSS-Protection":  "Missing",
+                             "Content-Security-Policy":  "Missing",
+                             "Strict-Transport-Security":  "Missing",
+                             "X-Frame-Options":  "Missing",
+                             "X-Content-Type-Options":  "Missing"
+                         },
+    "target":  "https://example.com",
+    "status_code":  200
+}

@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "total_tests": 11,
+    "passed": 0,
+    "failed": 11,
+    "success_rate": 0.0,
+    "timestamp": "2025-09-12T15:02:52.072265"
+  },
+  "detailed_results": [
+    {
+      "test": "Health Check",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /health (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B9A82F0>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:11.160623"
+    },
+    {
+      "test": "Root Endpoint",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: / (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B9B0190>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:15.270873"
+    },
+    {
+      "test": "Authentication Login",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B9B0690>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:19.336345"
+    },
+    {
+      "test": "Token Verification",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/auth/verify (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B9AC3E0>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:23.400922"
+    },
+    {
+      "test": "Features Endpoint",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/features (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B9AC770>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:27.510072"
+    },
+    {
+      "test": "Chat Interface",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /chat-interface (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B923890>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:31.597376"
+    },
+    {
+      "test": "Settings GET",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/settings (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B92B130>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:35.677062"
+    },
+    {
+      "test": "Database Connection",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/database/test-supabase (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B92A9C0>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:39.760688"
+    },
+    {
+      "test": "Tool NMAP",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/tools/nmap (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B92A580>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:43.864258"
+    },
+    {
+      "test": "Tool NUCLEI",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/tools/nuclei (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B92A470>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:47.942236"
+    },
+    {
+      "test": "Tool GOBUSTER",
+      "success": false,
+      "details": "Error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/tools/gobuster (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000002851B92A360>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))",
+      "response_time_ms": 0,
+      "timestamp": "2025-09-12T15:02:52.067287"
+    }
+  ]
+}
